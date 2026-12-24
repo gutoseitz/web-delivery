@@ -52,7 +52,7 @@ export function CarrinhoGaveta() {
                       <p className="font-bold">{produto.nome}</p>
                       {detalhes && <p className="text-sm break-words text-tinta-suave">{detalhes}</p>}
                       {!produto.disponivel && <p className="text-sm font-semibold text-tomate">Acabou. Remova para continuar.</p>}
-                      <div className="mt-2 flex items-center justify-between">
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                         <Quantidade valor={item.quantidade} minimo={0} nome={produto.nome} aoMudar={(n) => mudarQuantidade(item.id, n)} />
                         <span className="font-semibold tabular-nums">{reais(precoUnitario(produto, item, grupos) * item.quantidade)}</span>
                       </div>

@@ -28,12 +28,12 @@ export function LojaLayout() {
             </Link>
           )}
           {cliente && (
-            <Link to="/pedidos" className={item} aria-label="Meus pedidos"><ReceiptText size={20} /><span className="hidden sm:inline">Meus pedidos</span></Link>
+            <Link to="/pedidos" className={`${item} ${equipe ? 'max-sm:hidden' : ''}`} aria-label="Meus pedidos"><ReceiptText size={20} /><span className="hidden sm:inline">Meus pedidos</span></Link>
           )}
           <Link to={cliente ? '/conta' : '/entrar'} className={item} aria-label={cliente ? 'Minha conta' : 'Entrar'}>
             <User size={20} /><span className="hidden max-w-32 truncate sm:inline">{cliente ? cliente.nome.split(' ')[0] : 'Entrar'}</span>
           </Link>
-          <button onClick={() => abrir(true)} className="botao botao-escuro ml-1 px-4" aria-label={`Abrir carrinho, ${quantidade} ${quantidade === 1 ? 'item' : 'itens'}`}>
+          <button onClick={() => abrir(true)} className="botao botao-escuro ml-1 px-3 min-[375px]:px-4" aria-label={`Abrir carrinho, ${quantidade} ${quantidade === 1 ? 'item' : 'itens'}`}>
             <ShoppingBag size={20} /><span className="tabular-nums">{quantidade}</span>
           </button>
         </div>

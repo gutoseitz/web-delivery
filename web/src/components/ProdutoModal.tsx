@@ -79,7 +79,7 @@ export function ProdutoModal({ produto, aoFechar, aoAdicionar }: Props) {
     <Modal rotulo={produto.nome} aoFechar={aoFechar}
       className="mt-auto mb-0 max-h-[94dvh] w-full max-w-none overflow-hidden rounded-t-3xl bg-white sm:m-auto sm:max-w-4xl sm:rounded-3xl">
       <form
-        className="flex max-h-[94dvh] flex-col sm:max-h-[86dvh] sm:flex-row"
+        className="flex max-h-[94dvh] flex-col sm:max-h-[86dvh] sm:flex-row baixa:max-h-[96dvh]"
         onSubmit={(e) => {
           e.preventDefault()
           if (faltando.length > 0) {
@@ -98,10 +98,10 @@ export function ProdutoModal({ produto, aoFechar, aoAdicionar }: Props) {
           abrir(true)
         }}
       >
-        <div className="flex h-44 shrink-0 bg-fundo sm:h-auto sm:min-h-120 sm:w-1/2 sm:flex-col">
+        <div className="flex h-44 shrink-0 bg-fundo sm:h-auto sm:min-h-120 sm:w-1/2 baixa:min-h-0 sm:flex-col">
           <Foto produto={produto} largura={450} className="min-h-0 w-full min-w-0 flex-1 sm:h-0" />
           {produto.figura === 'burger' && (
-            <div className="flex min-w-0 flex-1 flex-col items-center p-3 sm:max-h-64 sm:p-5">
+            <div className="flex min-w-0 flex-1 flex-col items-center p-3 sm:max-h-64 sm:p-5 sm:baixa:hidden">
               <p className="text-sm font-semibold">Sua montagem</p>
               <BurgerArt camadas={camadas} folga={2} alturaMinima={160} className="min-h-0 w-full flex-1" />
             </div>

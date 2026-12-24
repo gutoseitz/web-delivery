@@ -36,7 +36,7 @@ function Cardapio({ aoEscolher }: { aoEscolher: (p: Produto) => void }) {
         return lista.length > 0 && (
           <div key={c.id} className="mt-5">
             <h2 className="mb-2 font-bold">{c.nome}</h2>
-            <ul className="grid gap-2 sm:grid-cols-2">
+            <ul className="grid gap-2 sm:max-md:grid-cols-2 lg:grid-cols-2">
               {lista.map((p) => (
                 <li key={p.id}>
                   <button disabled={!p.disponivel} onClick={() => aoEscolher(p)} className="flex w-full items-center gap-3 rounded-2xl bg-white p-2 text-left enabled:hover:bg-tomate-claro/60 disabled:opacity-50">
@@ -70,7 +70,7 @@ function Consumo({ conta, podeCancelar }: { conta: Comanda; podeCancelar: boolea
                     <span className="min-w-0 flex-1 break-words"><b>{i.quantidade}× {i.nome}</b>{detalhes && <span className="block text-sm text-tinta-suave">{detalhes}</span>}</span>
                     <span className="tabular-nums">{reais(i.precoUnitario * i.quantidade)}</span>
                     {podeCancelar && !fora && (
-                      <button aria-label={`Cancelar ${i.nome}`} className="-my-2 min-h-11 px-1 text-sm font-semibold text-tomate underline underline-offset-4"
+                      <button aria-label={`Cancelar ${i.nome}`} className="-my-2.5 min-h-11 self-start px-1 text-sm font-semibold text-tomate underline underline-offset-4"
                         onClick={async () => { if (confirm(`Tirar ${i.quantidade}× ${i.nome} da conta?`)) { const r = await cancelarItem(p.id, n); setErro(r.ok ? null : r.erro) } }}>Tirar</button>
                     )}
                   </li>
@@ -99,6 +99,7 @@ export function PainelConta() {
   const { salao, lerSalao } = useSalao()
   const { produtos, grupos, equipe } = useLoja()
   const revisao = useRef<HTMLElement>(null)
+  const secaoConta = useRef<HTMLElement>(null)
   const [novos, setNovos] = useState<ItemCarrinho[]>([])
   const [aberto, setAberto] = useState<Produto | null>(null)
   const [nomeBalcao, setNomeBalcao] = useState('')
@@ -158,9 +159,9 @@ export function PainelConta() {
           </label>
         )}
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_25rem]">
+      <div className="grid items-start gap-6 md:grid-cols-[1fr_21rem] lg:grid-cols-[1fr_25rem]">
         <Cardapio aoEscolher={escolher} />
-        <div className="grid gap-5 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
+        <div className="grid gap-5 md:sticky md:top-4 md:max-h-[calc(100dvh-2rem)] md:overflow-y-auto md:baixa:static md:baixa:max-h-none">
           {(novos.length > 0 || !conta) && (
             <section ref={revisao} aria-label="Itens a enviar" className="scroll-mt-4 rounded-2xl border-2 border-tomate bg-white p-5">
               <h2 className="text-lg font-bold">Enviar para a cozinha</h2>
@@ -191,7 +192,7 @@ export function PainelConta() {
             </section>
           )}
           {conta && (
-            <section aria-label="Conta" className="rounded-2xl bg-white p-5">
+            <section ref={secaoConta} aria-label="Conta" className="scroll-mt-4 rounded-2xl bg-white p-5">
               <h2 className="mb-3 text-lg font-bold">Conta</h2>
               {erro && novos.length === 0 && <div className="mb-3"><Aviso>{erro}</Aviso></div>}
               <Consumo conta={conta} podeCancelar={recebe} />
@@ -200,11 +201,14 @@ export function PainelConta() {
           )}
         </div>
       </div>
-      {novos.length > 0 && (
-        <div className="sticky bottom-0 z-10 -mx-4 mt-4 bg-white p-3 shadow-[0_-2px_8px_rgb(43_16_34/0.12)] sm:-mx-6 lg:hidden">
-          <button className="botao botao-escuro w-full" onClick={() => revisao.current?.scrollIntoView()}>
+      {/* No celular a conta fica depois do cardápio; a barra leva direto até ela. */}
+      {(novos.length > 0 || conta) && (
+        <div className="sticky bottom-0 z-10 -mx-4 mt-4 bg-white p-3 shadow-[0_-2px_8px_rgb(43_16_34/0.12)] sm:-mx-6 md:hidden">
+          {novos.length > 0 ? <button className="botao botao-escuro w-full" onClick={() => revisao.current?.scrollIntoView()}>
             Revisar {novos.reduce((s, n) => s + n.quantidade, 0)} {novos.length === 1 && novos[0].quantidade === 1 ? 'item' : 'itens'} <span className="tabular-nums">{reais(subtotal)}</span>
-          </button>
+          </button> : conta && <button className="botao botao-contorno w-full" onClick={() => secaoConta.current?.scrollIntoView()}>
+            Ver conta <span className="tabular-nums">{reais(conta.restante)}</span>
+          </button>}
         </div>
       )}
       {aberto && <ProdutoModal produto={aberto} aoFechar={() => setAberto(null)} aoAdicionar={adicionar} />}

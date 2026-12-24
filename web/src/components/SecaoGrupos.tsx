@@ -55,9 +55,9 @@ function FormularioGrupo({ grupo, aoFechar }: { grupo?: GrupoOpcoes; aoFechar: (
           <legend className="mb-1 text-sm font-semibold">Opções e preço a mais (vazio é grátis)</legend>
           <ul className="grid gap-2">
             {opcoes.map((o, i) => (
-              <li key={o.id} className="flex gap-2">
-                <input className="campo min-w-0 flex-1" aria-label={`Nome da opção ${i + 1}`} maxLength={60} value={o.nome} onChange={(e) => mudar(o.id, { nome: e.target.value })} />
-                <input className="campo w-24 text-right tabular-nums" aria-label={`Preço da opção ${i + 1}`} inputMode="decimal" placeholder="0,00" value={o.preco} onChange={(e) => mudar(o.id, { preco: e.target.value })} />
+              <li key={o.id} className="flex flex-wrap gap-2 max-sm:border-b max-sm:border-linha max-sm:pb-2 sm:flex-nowrap">
+                <input className="campo min-w-0 basis-full sm:flex-1 sm:basis-0" aria-label={`Nome da opção ${i + 1}`} maxLength={60} value={o.nome} onChange={(e) => mudar(o.id, { nome: e.target.value })} />
+                <input className="campo flex-1 text-right sm:w-24 sm:flex-none tabular-nums" aria-label={`Preço da opção ${i + 1}`} inputMode="decimal" placeholder="0,00" value={o.preco} onChange={(e) => mudar(o.id, { preco: e.target.value })} />
                 <button type="button" aria-label={`Remover opção ${i + 1}`} onClick={() => setOpcoes((os) => os.filter((x) => x.id !== o.id))}
                   className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-fundo"><Trash2 size={18} /></button>
               </li>

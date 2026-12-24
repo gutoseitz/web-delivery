@@ -16,6 +16,9 @@
   --color-alface-clara: #e1f2df;
 }
 
+/* Celular deitado: sobra largura e falta altura. */
+@custom-variant baixa (@media (max-height: 540px));
+
 @layer base {
   html { scroll-behavior: smooth; scrollbar-gutter: stable; }
   body { @apply bg-white font-sans text-tinta antialiased; }
@@ -32,6 +35,12 @@
 @utility botao-primario { @apply bg-tomate text-white hover:bg-tomate-escuro; }
 @utility botao-escuro { @apply bg-tinta text-white hover:bg-tinta/85; }
 @utility botao-contorno { @apply border-2 border-tinta/20 hover:border-tinta; }
+/* Faixa que rola para o lado com o dedo, sem a barra por cima do conteúdo. */
+@utility rola-lado {
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
 @utility campo {
   @apply min-h-11 w-full rounded-xl border-2 border-linha bg-white px-3.5 py-2 text-base outline-none focus:border-tinta;
 }

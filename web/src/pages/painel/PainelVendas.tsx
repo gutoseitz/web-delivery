@@ -50,8 +50,10 @@ export function PainelVendas() {
           const ativo = ate === hojeISO() && de === diasAtras(p.dias)
           return <button key={p.nome} aria-pressed={ativo} onClick={() => { setDe(diasAtras(p.dias)); setAte(hojeISO()) }} className={`botao ${ativo ? 'botao-escuro' : 'botao-contorno bg-white'}`}>{p.nome}</button>
         })}
-        <label className="text-sm font-semibold">De<input type="date" className="campo mt-1 font-normal" value={de} max={ate} onChange={(e) => setDe(e.target.value)} /></label>
-        <label className="text-sm font-semibold">Até<input type="date" className="campo mt-1 font-normal" value={ate} min={de} onChange={(e) => setAte(e.target.value)} /></label>
+        <div className="grid w-full grid-cols-2 gap-3 sm:w-auto">
+        <label className="min-w-0 text-sm font-semibold">De<input type="date" className="campo mt-1 px-2 font-normal sm:px-3.5" value={de} max={ate} onChange={(e) => setDe(e.target.value)} /></label>
+        <label className="min-w-0 text-sm font-semibold">Até<input type="date" className="campo mt-1 px-2 font-normal sm:px-3.5" value={ate} min={de} onChange={(e) => setAte(e.target.value)} /></label>
+        </div>
       </div>
       {erro && <Aviso>{erro}</Aviso>}
       {!erro && vendas && (vendas.quantidade === 0

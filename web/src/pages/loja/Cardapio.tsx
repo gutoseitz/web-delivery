@@ -16,7 +16,7 @@ export function Cardapio() {
         <Imagem src={loja.fotoCapa} largura={900} prioridade className="h-60 w-full sm:h-80 md:absolute md:inset-y-0 md:right-0 md:h-full md:w-1/2" />
         <div className="mx-auto max-w-6xl px-4 py-9 sm:px-6 md:flex md:min-h-120 md:items-center">
           <div className="md:w-1/2 md:pr-10">
-            <h1 className="font-display text-5xl leading-[1.02] lg:text-6xl">{loja.chamada}</h1>
+            <h1 className="font-display text-4xl min-[375px]:text-5xl leading-[1.02] lg:text-6xl">{loja.chamada}</h1>
             <p className="mt-5 max-w-md text-lg">
               {loja.apresentacao} Entrega em {loja.tempoEntrega}, {loja.frete ? `por ${reais(loja.frete)}` : 'grátis'}.
             </p>
@@ -25,8 +25,8 @@ export function Cardapio() {
         </div>
       </section>
 
-      <nav aria-label="Categorias" className="sticky top-16 z-10 border-b border-linha bg-white">
-        <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-2 sm:px-4">
+      <nav aria-label="Categorias" className="sticky top-16 z-10 baixa:static border-b border-linha bg-white">
+        <ul className="mx-auto flex max-w-6xl gap-1 rola-lado px-2 sm:px-4">
           {CATEGORIAS.map((c) => (
             <li key={c.id}><a href={`#${c.id}`} className="flex h-12 items-center rounded-lg px-3 font-semibold whitespace-nowrap hover:bg-fundo">{c.nome}</a></li>
           ))}

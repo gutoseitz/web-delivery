@@ -2,6 +2,7 @@ import { Armchair, Banknote, ChartColumn, ClipboardList, LogOut, Store, TicketPe
 import { NOME_PAPEL } from '@comum/salao.ts'
 import type { Papel } from '@comum/tipos.ts'
 import { COM_API } from '../config/modo'
+import { useEffect, useRef } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import { useLoja } from '../store/loja'
 import { AvisoGeral } from './AvisoGeral'
@@ -23,6 +24,13 @@ const PAGINAS: Pagina[] = [
 
 export function PainelLayout() {
   const { pathname } = useLocation()
+  const faixa = useRef<HTMLElement>(null)
+  // No celular o menu rola para o lado: traz a página atual para a vista.
+  useEffect(() => {
+    const f = faixa.current
+    const atual = f?.querySelector<HTMLElement>('[aria-current=page]')
+    if (f && atual) f.scrollLeft = atual.offsetLeft - (f.clientWidth - atual.offsetWidth) / 2
+  }, [pathname])
   const { equipe, loja, sairDono, aberta, definirAberta } = useLoja()
 
   if (!equipe) return <Navigate to="/entrar?como=dono" replace />
@@ -43,12 +51,12 @@ export function PainelLayout() {
               <span className={`flex h-6 w-11 rounded-full p-0.5 transition-colors ${aberta ? 'bg-[#5cb85c]' : 'bg-white/30'}`}>
                 <span className={`size-5 rounded-full bg-white transition-transform ${aberta ? 'translate-x-5' : ''}`} />
               </span>
-              <span><span className="sr-only sm:not-sr-only">Site </span>{aberta ? 'aberto' : 'fechado'}</span>
+              <span className="max-[374px]:sr-only"><span className="sr-only sm:not-sr-only">Site </span>{aberta ? 'aberto' : 'fechado'}</span>
             </button>}
             <button onClick={() => void sairDono()} aria-label="Sair do painel" className="grid size-11 place-items-center rounded-full hover:bg-white/10"><LogOut size={19} /></button>
           </div>
         </div>
-        <nav aria-label="Painel" className="mx-auto flex max-w-7xl overflow-x-auto px-2 sm:px-4">
+        <nav aria-label="Painel" className="mx-auto flex max-w-7xl rola-lado px-2 sm:px-4" ref={faixa}>
           {paginas.map(({ para, nome, Icone }) => (
             <NavLink key={para} to={para} end={para === '/painel'} className={({ isActive }) =>
               `flex h-14 min-w-18 flex-1 shrink-0 flex-col items-center justify-center gap-0.5 border-b-4 px-2 text-sm font-semibold md:h-12 md:flex-none md:flex-row md:gap-2 md:px-3.5 md:text-base ${isActive ? 'border-white' : 'border-transparent text-white/75 hover:text-white'}`}>

@@ -32,7 +32,7 @@ function Cartao({ p, agora }: { p: Pedido; agora: number }) {
         <p><b>{p.entrega === 'entrega' ? 'Entrega' : 'Retirada'}</b>{p.endereco && ` em ${textoEndereco(p.endereco)}`}</p>
         <p><b className="tabular-nums">{reais(p.total)}</b> em {textoPagamento(p)}{p.cupom && `, cupom ${p.cupom}`}</p>
       </div>}
-      {(!garcom || p.status === 'saiu') && <div className="mt-4 flex gap-2">
+      {(!garcom || p.status === 'saiu') && <div className="mt-4 flex flex-wrap gap-2">
         <button className="botao botao-escuro flex-1 px-3" onClick={() => void avancarPedido(p.id, p.status)}>{acaoStatus(p.status, p.entrega)}</button>
         {!garcom && <button className="botao px-3 text-tomate hover:bg-tomate-claro" aria-label={`Cancelar pedido ${p.numero}`}
           onClick={() => { if (confirm(`Cancelar o pedido ${p.numero} de ${p.clienteNome}?`)) void cancelarPedido(p.id) }}>Cancelar</button>}
@@ -65,7 +65,7 @@ export function PainelPedidos() {
           // Mais antigo primeiro: é o próximo a sair.
           const lista = pedidos.filter((p) => p.status === c.status).reverse()
           return (
-            <section key={c.status} aria-label={c.nome}>
+            <section key={c.status} aria-label={c.nome} className="min-w-0">
               <h2 className="mb-3 flex items-center gap-2 text-lg font-bold">{c.nome}<span className={`grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-sm tabular-nums ${lista.length ? c.cor : 'bg-linha'}`}>{lista.length}</span></h2>
               {lista.length
                 ? <ul className="grid gap-3">{lista.map((p) => <Cartao key={p.id} p={p} agora={agora} />)}</ul>

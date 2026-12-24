@@ -8,6 +8,7 @@ import type { Loja } from './contrato'
 export const criarLojaRemota = () => {
   let eventos: EventSource | null = null
   let atualizarCardapio: () => Promise<unknown> = async () => {}
+  let reconectar = () => {}
 
   const useRemota = create<Loja>()((set, get) => {
     const juntar = (novos: Pedido[]) => set((s) => {
@@ -21,6 +22,7 @@ export const criarLojaRemota = () => {
       return r.ok
     }
     atualizarCardapio = lerLoja
+    reconectar = () => { escutar(); void lerLoja(); void lerPedidos() }
     async function lerPainel() {
       const r = await pedir<{ cupons: Cupom[]; pedidos: Pedido[] }>('GET', '/painel')
       if (r.ok) { set({ cupons: r.valor.cupons }); juntar(r.valor.pedidos) }
@@ -166,5 +168,8 @@ export const criarLojaRemota = () => {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && !eventos) void atualizarCardapio()
   })
+  // O navegador pode guardar a página ao sair dela; a conexão aberta ocuparia uma das poucas vagas por site.
+  window.addEventListener('pagehide', () => eventos?.close())
+  window.addEventListener('pageshow', (e) => { if (e.persisted) reconectar() })
   return useRemota
 }
