@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Bagel Fat One', 'Figtree Variable', sans-serif;
+
+  --color-mostarda: #ffc42e;
+  --color-mostarda-clara: #fff0c2;
+  --color-tinta: #2b1022;
+  --color-tinta-suave: #6d5566;
+  --color-linha: #e7dfe5;
+  --color-fundo: #f8f5f7;
+  --color-tomate: #cf2a1b;
+  --color-tomate-escuro: #a81e12;
+  --color-tomate-claro: #fde6e2;
+  --color-alface: #2f7a32;
+  --color-alface-clara: #e1f2df;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scrollbar-gutter: stable; }
+  body { @apply bg-white font-sans text-tinta antialiased; }
+  button, select, summary, [type='checkbox'], [type='radio'] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-tinta); outline-offset: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+  dialog { color: inherit; }
+}
+
+@utility botao {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold whitespace-nowrap transition-colors disabled:opacity-50;
+}
+@utility botao-primario { @apply bg-tomate text-white hover:bg-tomate-escuro; }
+@utility botao-escuro { @apply bg-tinta text-white hover:bg-tinta/85; }
+@utility botao-contorno { @apply border-2 border-tinta/20 hover:border-tinta; }
+@utility campo {
+  @apply min-h-11 w-full rounded-xl border-2 border-linha bg-white px-3.5 py-2 text-base outline-none focus:border-tinta;
+}
+
+/* Camadas do hambúrguer deslizam quando um ingrediente entra ou sai. */
+.camada { transition: transform 320ms cubic-bezier(0.3, 1.4, 0.5, 1); }
+.camada > g { animation: cair 320ms ease-out; }
+@keyframes cair { from { opacity: 0; transform: translateY(-24px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .camada { transition: none; }
+  .camada > g { animation: none; }
+}
