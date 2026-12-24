@@ -44,6 +44,6 @@ const rotas = createBrowserRouter([
       { path: 'loja', element: <PainelLoja /> },
     ],
   },
-])
+], { basename: import.meta.env.BASE_URL })
 
 export const App = () => <RouterProvider router={rotas} />

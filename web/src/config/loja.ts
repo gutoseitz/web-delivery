@@ -1,5 +1,8 @@
 import type { ConfigLoja } from '../types'
 
+/** Mostra os avisos de que o site é um teste. Desligue quando a loja for de verdade. */
+export const DEMONSTRACAO = true
+
 /** Valores iniciais da loja. O dono muda tudo isso depois em Painel > Loja. */
 export const LOJA_INICIAL: ConfigLoja = {
   nome: 'Web Delivery',
