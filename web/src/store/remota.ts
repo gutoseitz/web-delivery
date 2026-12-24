@@ -9,6 +9,7 @@ export const criarLojaRemota = () => {
   let eventos: EventSource | null = null
   let atualizarCardapio: () => Promise<unknown> = async () => {}
   let reconectar = () => {}
+  let nova: ReturnType<typeof setTimeout> | undefined
 
   const useRemota = create<Loja>()((set, get) => {
     const juntar = (novos: Pedido[]) => set((s) => {
@@ -39,12 +40,20 @@ export const criarLojaRemota = () => {
 
     /** Reabre a conexão quando muda quem está logado; sem ninguém, não há o que ouvir. */
     function escutar() {
+      clearTimeout(nova)
       eventos?.close()
       eventos = null
       if (!get().cliente && !get().equipe) return
       eventos = new EventSource('/api/eventos')
       let caiu = false
-      eventos.onerror = () => { caiu = true }
+      eventos.onerror = () => {
+        caiu = true
+        // Com o servidor reiniciando, o navegador pode desistir de vez; aí a reconexão é por nossa conta.
+        if (eventos?.readyState === EventSource.CLOSED) {
+          clearTimeout(nova)
+          nova = setTimeout(reconectar, 5000)
+        }
+      }
       // Ao reconectar, busca o que pode ter mudado enquanto estava fora do ar.
       eventos.onopen = () => { if (caiu) { caiu = false; void lerLoja(); void lerPedidos() } }
       eventos.addEventListener('pedidos', () => void lerPedidos())

@@ -68,6 +68,12 @@ O `render.yaml` publica site e API juntos no Render, com o banco no Neon. No pai
 
 Para vender de verdade, tire `VITE_LOJA_DE_TESTE` do `render.yaml`: é ela que mostra o aviso de demonstração.
 
+## Impressão
+
+A comanda e a conta saem em formato de bobina, pela impressão do navegador. Em Pedidos, a opção de imprimir pedidos novos sozinho vale só para o aparelho em que foi ligada.
+
+Para não abrir a janela de impressão a cada pedido, defina a impressora térmica como padrão no Windows e abra o painel por um atalho do Chrome com `--kiosk-printing`.
+
 ## Adaptar para outra loja
 
 - Nome, textos, capa, frete, prazos, produtos, cupons e opções dos produtos (ponto da carne, molhos, acompanhamentos): pelo painel.
@@ -79,7 +85,7 @@ As fotos de exemplo são do Unsplash (uso livre) e carregam direto do site deles
 ## O que falta
 
 - Nota fiscal (NFC-e): as contas daqui são controle interno e não substituem o documento fiscal.
-- Controle de estoque e impressão automática: hoje a comanda e a conta saem pelo botão de imprimir, na impressora escolhida no navegador.
+- Controle de estoque.
 - Pagamento online: hoje é combinado na entrega ou na retirada.
 - Recuperação de senha por e-mail.
 - Envio de fotos pelo painel: por enquanto, é o endereço de uma imagem na internet.

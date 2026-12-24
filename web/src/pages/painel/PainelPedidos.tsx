@@ -1,5 +1,6 @@
 import { Printer } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { OpcaoAutomatica } from '../../components/ImpressaoAutomatica'
 import { ListaItens } from '../../components/ListaItens'
 import { reais } from '@comum/dinheiro.ts'
 import { hojeISO } from '@comum/precos.ts'
@@ -63,6 +64,7 @@ export function PainelPedidos() {
         <h1 className="text-2xl font-bold">Pedidos</h1>
         {!garcom && <p className="tabular-nums">Hoje: <b>{hoje.length}</b> {hoje.length === 1 ? 'pedido' : 'pedidos'}, <b>{reais(vendido)}</b></p>}
       </div>
+      {!garcom && <OpcaoAutomatica />}
       <div className="grid items-start gap-5 lg:grid-cols-3">
         {COLUNAS.map((c) => {
           // Mais antigo primeiro: é o próximo a sair.

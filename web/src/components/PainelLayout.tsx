@@ -5,6 +5,7 @@ import { COM_API } from '../config/modo'
 import { useEffect, useRef } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import { useLoja } from '../store/loja'
+import { ImpressoraAutomatica } from './ImpressaoAutomatica'
 import { Impressao } from './Impressao'
 import { AvisoGeral } from './AvisoGeral'
 import { Marca } from './Marca'
@@ -69,6 +70,7 @@ export function PainelLayout() {
       <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6"><Outlet /></main>
       <AvisoGeral />
       <Impressao />
+      {gerencia && <ImpressoraAutomatica />}
     </div>
   )
 }
