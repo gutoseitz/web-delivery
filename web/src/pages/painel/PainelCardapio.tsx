@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Figura } from '../../components/Figura'
+import { Foto } from '../../components/Foto'
 import { CATEGORIAS } from '../../config/cardapio'
 import { lerReais } from '../../lib/dinheiro'
 import { useLoja } from '../../store/loja'
@@ -22,7 +22,7 @@ function Linha({ p }: { p: Produto }) {
 
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-linha py-3 last:border-0">
-      <Figura produto={p} className={`h-12 w-14 shrink-0 ${p.disponivel ? '' : 'opacity-40 grayscale'}`} />
+      <Foto produto={p} largura={64} className={`size-14 shrink-0 rounded-xl ${p.disponivel ? '' : 'opacity-40 grayscale'}`} />
       <span className="min-w-36 flex-1 font-semibold">{p.nome}</span>
       <div>
         <label className="flex items-center gap-2">R$

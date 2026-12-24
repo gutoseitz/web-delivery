@@ -181,7 +181,20 @@ export const useLoja = create<Estado>()(
         cupons: s.cupons.map((c) => (c.codigo === codigo ? { ...c, ativo: !c.ativo } : c)),
       })),
     }),
-    { name: CHAVE, version: 1 },
+    {
+      name: CHAVE,
+      version: 2,
+      // v1 não tinha fotos: completa sem perder preços, pedidos e contas já gravados.
+      migrate: (gravado, versao) => {
+        const antigo = gravado as Estado
+        if (versao >= 2) return antigo
+        return {
+          ...antigo,
+          loja: { ...LOJA_INICIAL, ...antigo.loja },
+          produtos: antigo.produtos.map((p) => ({ ...p, foto: PRODUTOS.find((x) => x.id === p.id)?.foto })),
+        }
+      },
+    },
   ),
 )
 

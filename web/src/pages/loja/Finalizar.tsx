@@ -13,7 +13,7 @@ function Opcao({ nome, valor, atual, aoMudar, titulo, detalhe }: {
   nome: string; valor: string; atual: string; aoMudar: () => void; titulo: string; detalhe?: string
 }) {
   return (
-    <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border-2 border-linha px-4 py-2.5 has-checked:border-tinta has-checked:bg-mostarda-clara">
+    <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border-2 border-linha px-4 py-2.5 has-checked:border-tomate has-checked:bg-tomate-claro/60">
       <input type="radio" name={nome} value={valor} checked={atual === valor} onChange={aoMudar} className="size-5 accent-tomate" />
       <span><span className="block font-semibold">{titulo}</span>{detalhe && <span className="block text-sm text-tinta-suave">{detalhe}</span>}</span>
     </label>

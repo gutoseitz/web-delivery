@@ -19,7 +19,7 @@ export function PainelLoja() {
       tempoEntrega: ler('tempoEntrega'), tempoRetirada: ler('tempoRetirada'), frete,
     }
     if (Object.values(nova).some((v) => v === '')) return setErro('Preencha todos os campos.')
-    salvarLoja(nova)
+    salvarLoja({ ...loja, ...nova })
     setErro(null)
     setSalvo(true)
   }

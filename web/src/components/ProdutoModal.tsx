@@ -6,7 +6,7 @@ import { precoUnitario } from '../lib/precos'
 import { useCarrinho } from '../store/carrinho'
 import type { Produto } from '../types'
 import { BurgerArt } from './BurgerArt'
-import { Figura } from './Figura'
+import { Foto } from './Foto'
 import { Modal } from './Modal'
 import { Quantidade } from './Quantidade'
 
@@ -41,10 +41,14 @@ export function ProdutoModal({ produto, aoFechar }: { produto: Produto; aoFechar
           abrir(true)
         }}
       >
-        <div className="flex h-48 shrink-0 items-end justify-center bg-mostarda p-5 sm:h-auto sm:w-1/2 sm:items-center sm:p-10">
-          {produto.figura === 'burger'
-            ? <BurgerArt camadas={camadas} folga={2} alturaMinima={160} className="h-full max-h-96 w-full" />
-            : <Figura produto={produto} className="h-full max-h-72 w-full" />}
+        <div className="flex h-44 shrink-0 bg-fundo sm:h-auto sm:min-h-120 sm:w-1/2 sm:flex-col">
+          <Foto produto={produto} largura={450} className="min-h-0 w-full min-w-0 flex-1 sm:h-0" />
+          {produto.figura === 'burger' && (
+            <div className="flex min-w-0 flex-1 flex-col items-center p-3 sm:max-h-64 sm:p-5">
+              <p className="text-sm font-semibold">Sua montagem</p>
+              <BurgerArt camadas={camadas} folga={2} alturaMinima={160} className="min-h-0 w-full flex-1" />
+            </div>
+          )}
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col">

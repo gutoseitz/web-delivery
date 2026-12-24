@@ -9,7 +9,7 @@ const FIGURAS: Record<FiguraSimples, ReactNode> = {
         <rect key={i} x={x} y={y} width="11" height="75" rx="3" fill={i % 2 ? '#ffc94a' : '#f5b02a'} transform={`rotate(${r} ${x + 5} 90)`} />
       ))}
       <path d="M34 66q46 20 92 0l-10 76H44z" fill="#cf2a1b" />
-      <path d="M66 100q14-20 28 0-3 18-14 18t-14-18z" fill="#ffc42e" />
+      <path d="M66 100q14-20 28 0-3 18-14 18t-14-18z" fill="#fff" />
     </>
   ),
   aneis: (
@@ -65,7 +65,7 @@ const FIGURAS: Record<FiguraSimples, ReactNode> = {
 const PRATO = (
   <>
     <circle cx="80" cy="76" r="60" fill="#fff" stroke="#e7dfe5" strokeWidth="4" />
-    <circle cx="80" cy="76" r="38" fill="#fff0c2" stroke="#ffc42e" strokeWidth="4" />
+    <circle cx="80" cy="76" r="38" fill="#f8f5f7" stroke="#e7dfe5" strokeWidth="4" />
   </>
 )
 

@@ -9,7 +9,7 @@ import type { Pedido, StatusPedido } from '../../types'
 
 const COLUNAS: { status: StatusPedido; nome: string; vazio: string; cor: string }[] = [
   { status: 'recebido', nome: 'Novos', vazio: 'Pedidos novos aparecem aqui na hora.', cor: 'bg-tomate text-white' },
-  { status: 'producao', nome: 'Em produção', vazio: 'Nada sendo preparado agora.', cor: 'bg-mostarda' },
+  { status: 'producao', nome: 'Em produção', vazio: 'Nada sendo preparado agora.', cor: 'bg-preparo text-white' },
   { status: 'saiu', nome: 'Saiu ou pronto', vazio: 'Ninguém na rua nem esperando retirada.', cor: 'bg-alface text-white' },
 ]
 

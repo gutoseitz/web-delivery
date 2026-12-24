@@ -35,8 +35,8 @@ export function PainelLayout() {
           <nav aria-label="Painel" className="order-last flex w-full gap-1 md:order-none md:w-auto">
             {LINKS.map(({ para, nome, Icone }) => (
               <NavLink key={para} to={para} end className={({ isActive }) =>
-                `flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 border-b-4 px-1 text-sm font-semibold md:h-16 md:flex-row md:gap-2 md:px-3 md:text-base ${isActive ? 'border-mostarda' : 'border-transparent text-white/75 hover:text-white'}`}>
-                <Icone size={18} />{nome}
+                `flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 border-b-4 px-1 text-sm font-semibold md:h-16 md:flex-row md:gap-2 md:px-3 md:text-base ${isActive ? 'border-white' : 'border-transparent text-white/75 hover:text-white'}`}>
+                <Icone size={18} className="shrink-0" />{nome}
               </NavLink>
             ))}
           </nav>

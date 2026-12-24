@@ -21,12 +21,28 @@ const fixo = (id: string, nome: string, camada: TipoCamada): Ingrediente => ({ i
 const base = fixo('base', 'Pão', 'base')
 const topo = fixo('topo', 'Pão', 'topo')
 
+/** Fotos de uso livre do Unsplash. Troque pelas fotos reais da loja. */
+const FOTOS: Record<string, string> = {
+  fagulha: 'https://images.unsplash.com/photo-1607013251379-e6eecfffe234',
+  labareda: 'https://images.unsplash.com/photo-1572802419224-296b0aeee0d9',
+  fogueira: 'https://images.unsplash.com/photo-1571091718767-18b5b1457add',
+  madrugada: 'https://images.unsplash.com/photo-1700835880369-467ebff9d324',
+  estalo: 'https://images.unsplash.com/photo-1692737348416-0a4fa4cf1523',
+  horta: 'https://images.unsplash.com/photo-1576843776838-032ac46fbb93',
+  batata: 'https://images.unsplash.com/photo-1630384060421-cb20d0e0649d',
+  aneis: 'https://images.unsplash.com/photo-1639024471283-03518883512d',
+  refri: 'https://images.unsplash.com/photo-1773188243488-702914547143',
+  limonada: 'https://images.unsplash.com/photo-1575596510825-f748919a2bf7',
+  milkshake: 'https://images.unsplash.com/photo-1579954115545-a95591f28bfc',
+  brownie: 'https://images.unsplash.com/photo-1636743715220-d8f8dd900b87',
+}
+
 const burger = (id: string, nome: string, descricao: string, preco: number, meio: Ingrediente[]): Produto => ({
   id, nome, descricao, preco, categoria: 'burgers', disponivel: true, figura: 'burger',
   ingredientes: [base, ...meio, topo],
 })
 
-export const PRODUTOS: Produto[] = [
+const produtos: Produto[] = [
   burger('fagulha', 'Fagulha', 'Smash de 90 g, cheddar, picles e molho da casa. O simples que resolve.', 2490, [
     ing('molho', 'Molho da casa', 'molho'), fixo('smash', 'Smash 90 g', 'smash'),
     ing('cheddar', 'Cheddar', 'cheddar'), ing('picles', 'Picles', 'picles'),
@@ -60,6 +76,8 @@ export const PRODUTOS: Produto[] = [
   { id: 'milkshake', nome: 'Milk-shake de morango', descricao: '400 ml, sorvete de creme e calda de morango.', preco: 1990, categoria: 'sobremesas', disponivel: true, figura: 'milkshake' },
   { id: 'brownie', nome: 'Brownie', descricao: 'Chocolate meio amargo com nozes.', preco: 1490, categoria: 'sobremesas', disponivel: true, figura: 'brownie' },
 ]
+
+export const PRODUTOS: Produto[] = produtos.map((p) => ({ ...p, foto: FOTOS[p.id] }))
 
 export const CUPONS: Cupom[] = [
   { codigo: 'CHEGUEI', tipo: 'valor', valor: 1500, minimo: 5000, soPrimeiroPedido: true, ativo: true },

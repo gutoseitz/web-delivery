@@ -4,8 +4,6 @@
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
   --font-display: 'Bagel Fat One', 'Figtree Variable', sans-serif;
 
-  --color-mostarda: #ffc42e;
-  --color-mostarda-clara: #fff0c2;
   --color-tinta: #2b1022;
   --color-tinta-suave: #6d5566;
   --color-linha: #e7dfe5;
@@ -13,6 +11,7 @@
   --color-tomate: #cf2a1b;
   --color-tomate-escuro: #a81e12;
   --color-tomate-claro: #fde6e2;
+  --color-preparo: #1d5fb8;
   --color-alface: #2f7a32;
   --color-alface-clara: #e1f2df;
 }

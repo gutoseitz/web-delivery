@@ -5,7 +5,7 @@ import { calcularSubtotal, precoUnitario } from '../lib/precos'
 import { detalhesItem } from '../lib/textos'
 import { useCarrinho } from '../store/carrinho'
 import { useLoja } from '../store/loja'
-import { Figura } from './Figura'
+import { Foto } from './Foto'
 import { Modal } from './Modal'
 import { Quantidade } from './Quantidade'
 
@@ -39,7 +39,7 @@ export function CarrinhoGaveta() {
                 const detalhes = detalhesItem(item, produto)
                 return (
                   <li key={item.id} className="flex gap-4 border-b border-linha py-4">
-                    <Figura produto={produto} className="h-14 w-16 shrink-0" />
+                    <Foto produto={produto} largura={80} className="size-20 shrink-0 rounded-xl" />
                     <div className="min-w-0 flex-1">
                       <p className="font-bold">{produto.nome}</p>
                       {detalhes && <p className="text-sm break-words text-tinta-suave">{detalhes}</p>}

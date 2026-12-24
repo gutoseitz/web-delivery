@@ -61,7 +61,7 @@ export function AcompanharPedido() {
 
   return (
     <>
-      <section className={cancelado ? 'bg-tomate-claro' : 'bg-mostarda'}>
+      <section className={cancelado ? 'bg-tomate-claro' : 'bg-tinta text-white'}>
         <div className="mx-auto max-w-3xl px-4 py-9 sm:px-6" aria-live="polite">
           <p className="font-semibold">Pedido {p.numero}</p>
           <h1 className="font-display text-4xl sm:text-5xl">{titulo}</h1>

@@ -22,6 +22,7 @@ Abre em http://localhost:5610. Também há `npm test`, `npm run lint` e `npm run
 
 - Nome, textos, frete e prazos: em Painel > Loja, ou nos valores iniciais de `web/src/config/loja.ts`.
 - Categorias, produtos, adicionais e cupons iniciais: `web/src/config/cardapio.ts`.
+- Fotos: campo `FOTOS` em `cardapio.ts` e `fotoCapa` em `loja.ts`. As de exemplo são do Unsplash (uso livre) e carregam direto do site deles; troque pelas fotos reais antes de publicar.
 - Cores e fontes: bloco `@theme` de `web/src/index.css`.
 
 ## Situação atual

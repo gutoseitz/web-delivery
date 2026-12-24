@@ -33,6 +33,7 @@ export interface ConfigLoja {
   /** Título grande da página inicial. */
   chamada: string
   apresentacao: string
+  fotoCapa: string
   frete: Centavos
   tempoEntrega: string
   tempoRetirada: string
@@ -45,7 +46,9 @@ export interface Produto {
   categoria: string
   preco: Centavos
   disponivel: boolean
-  /** Desenho do produto. Sem ele, aparece um prato genérico. */
+  /** Endereço da foto. */
+  foto?: string
+  /** Desenho usado quando não há foto. Sem ele, aparece um prato genérico. */
   figura?: FiguraSimples | 'burger'
   /** De baixo para cima. Só para produtos montados em camadas. */
   ingredientes?: Ingrediente[]
