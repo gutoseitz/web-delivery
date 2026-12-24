@@ -1,7 +1,4 @@
-import type { ConfigLoja } from '../types'
-
-/** Mostra os avisos de que o site é um teste. Desligue quando a loja for de verdade. */
-export const DEMONSTRACAO = true
+import type { ConfigLoja } from './tipos.ts'
 
 /** Valores iniciais da loja. O dono muda tudo isso depois em Painel > Loja. */
 export const LOJA_INICIAL: ConfigLoja = {

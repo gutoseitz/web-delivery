@@ -1,19 +1,19 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { Aviso, Campo } from '../../components/Campo'
-import { DEMONSTRACAO } from '../../config/loja'
+import { DEMONSTRACAO } from '../../config/modo'
 import { useLoja } from '../../store/loja'
 
 export function Acesso({ modo }: { modo: 'entrar' | 'cadastro' }) {
   const [params] = useSearchParams()
-  const { clienteId, entrar, cadastrar } = useLoja()
+  const { cliente, entrar, cadastrar } = useLoja()
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
   const cadastro = modo === 'cadastro'
 
   // Só aceita destinos conhecidos, para o parâmetro não virar um redirecionamento aberto.
   const voltar = params.get('voltar') === '/finalizar' ? '/finalizar' : '/'
-  if (clienteId) return <Navigate to={voltar} replace />
+  if (cliente) return <Navigate to={voltar} replace />
 
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()

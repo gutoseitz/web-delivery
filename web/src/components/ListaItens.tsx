@@ -1,5 +1,5 @@
-import { reais } from '../lib/dinheiro'
-import type { ItemPedido } from '../types'
+import { reais } from '@comum/dinheiro.ts'
+import type { ItemPedido } from '@comum/tipos.ts'
 
 export function ListaItens({ itens, precos = true }: { itens: ItemPedido[]; precos?: boolean }) {
   return (

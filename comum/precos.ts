@@ -1,6 +1,6 @@
-import { ADICIONAIS } from '../config/cardapio'
-import type { Cupom, FormaEntrega, ItemCarrinho, Produto, Totais } from '../types'
-import { reais } from './dinheiro'
+import { ADICIONAIS } from './cardapio.ts'
+import type { Cupom, FormaEntrega, ItemCarrinho, Produto, Totais } from './tipos.ts'
+import { reais } from './dinheiro.ts'
 
 export function precoUnitario(produto: Produto, adicionais: string[]): number {
   return ADICIONAIS.filter((a) => adicionais.includes(a.id)).reduce((s, a) => s + a.preco, produto.preco)
@@ -13,8 +13,8 @@ export function calcularSubtotal(itens: ItemCarrinho[], produtos: Produto[]): nu
   }, 0)
 }
 
-export const hojeISO = (d = new Date()) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+/** AAAA-MM-DD no fuso indicado, ou no do aparelho. O formato sueco já é esse. */
+export const hojeISO = (d = new Date(), fuso?: string) => d.toLocaleDateString('sv-SE', { timeZone: fuso })
 
 export interface ContextoCupom {
   subtotal: number

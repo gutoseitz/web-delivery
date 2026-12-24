@@ -1,5 +1,5 @@
 // Cardápio de exemplo: uma hamburgueria. Para outro tipo de loja, troque categorias, produtos e adicionais aqui.
-import type { Adicional, Categoria, Cupom, Ingrediente, Produto, TipoCamada } from '../types'
+import type { Adicional, Categoria, Cupom, Ingrediente, Produto, TipoCamada } from './tipos.ts'
 
 export const CATEGORIAS: Categoria[] = [
   { id: 'burgers', nome: 'Hambúrgueres', destaque: true },

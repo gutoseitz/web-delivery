@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Aviso, Campo } from '../../components/Campo'
-import { lerReais } from '../../lib/dinheiro'
+import { lerReais } from '@comum/dinheiro.ts'
 import { useLoja } from '../../store/loja'
 
 export function PainelLoja() {
@@ -8,7 +8,7 @@ export function PainelLoja() {
   const [erro, setErro] = useState<string | null>(null)
   const [salvo, setSalvo] = useState(false)
 
-  function salvar(e: FormEvent<HTMLFormElement>) {
+  async function salvar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const dados = new FormData(e.currentTarget)
     const ler = (n: string) => String(dados.get(n) ?? '').trim()
@@ -16,10 +16,11 @@ export function PainelLoja() {
     if (frete === null) return setErro('Escreva o frete assim: 7,90. Use 0 para entrega grátis.')
     const nova = {
       nome: ler('nome'), chamada: ler('chamada'), apresentacao: ler('apresentacao'),
-      tempoEntrega: ler('tempoEntrega'), tempoRetirada: ler('tempoRetirada'), frete,
+      tempoEntrega: ler('tempoEntrega'), tempoRetirada: ler('tempoRetirada'), fotoCapa: ler('fotoCapa'), frete,
     }
     if (Object.values(nova).some((v) => v === '')) return setErro('Preencha todos os campos.')
-    salvarLoja({ ...loja, ...nova })
+    const r = await salvarLoja(nova)
+    if (!r.ok) return setErro(r.erro)
     setErro(null)
     setSalvo(true)
   }
@@ -31,6 +32,7 @@ export function PainelLoja() {
         <Campo rotulo="Nome da loja" name="nome" required maxLength={40} defaultValue={loja.nome} className="sm:col-span-3" />
         <Campo rotulo="Chamada da página inicial" name="chamada" required maxLength={60} defaultValue={loja.chamada} className="sm:col-span-3" />
         <Campo rotulo="Apresentação" name="apresentacao" required maxLength={160} defaultValue={loja.apresentacao} className="sm:col-span-3" />
+        <Campo rotulo="Endereço da foto de capa" name="fotoCapa" type="url" pattern="https://.*" required maxLength={500} defaultValue={loja.fotoCapa} className="sm:col-span-3" />
         <Campo rotulo="Frete (R$)" name="frete" required inputMode="decimal" defaultValue={(loja.frete / 100).toFixed(2).replace('.', ',')} />
         <Campo rotulo="Tempo de entrega" name="tempoEntrega" required maxLength={20} defaultValue={loja.tempoEntrega} />
         <Campo rotulo="Tempo de retirada" name="tempoRetirada" required maxLength={20} defaultValue={loja.tempoRetirada} />

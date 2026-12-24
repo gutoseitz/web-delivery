@@ -1,4 +1,4 @@
-import type { FormaEntrega, StatusPedido } from '../types'
+import type { FormaEntrega, StatusPedido } from './tipos.ts'
 
 export const ETAPAS: StatusPedido[] = ['recebido', 'producao', 'saiu', 'concluido']
 

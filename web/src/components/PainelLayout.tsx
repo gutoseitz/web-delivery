@@ -1,6 +1,10 @@
 import { ClipboardList, LogOut, Store, TicketPercent, UtensilsCrossed } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { useLoja } from '../store/loja'
+import { DEMONSTRACAO } from '../config/modo'
+import { AvisoGeral } from './AvisoGeral'
+import { Aviso, Campo } from './Campo'
 import { Marca } from './Marca'
 
 const LINKS = [
@@ -10,22 +14,46 @@ const LINKS = [
   { para: '/painel/loja', nome: 'Loja', Icone: Store },
 ]
 
-export function PainelLayout() {
-  const { donoLogado, entrarDono, sairDono, aberta, definirAberta } = useLoja()
+function EntrarPainel() {
+  const entrarDono = useLoja((s) => s.entrarDono)
+  const [erro, setErro] = useState<string | null>(null)
+  const [enviando, setEnviando] = useState(false)
 
-  if (!donoLogado) {
-    return (
-      <main className="grid min-h-dvh place-items-center bg-tinta p-4">
-        <div className="w-full max-w-sm rounded-3xl bg-white p-7">
-          <Marca />
-          <h1 className="mt-6 text-2xl font-bold">Painel da loja</h1>
-          <p className="mt-2 text-tinta-suave">Versão de demonstração: o login do dono, com senha, entra junto com o servidor.</p>
-          <button className="botao botao-primario mt-6 w-full" onClick={entrarDono}>Abrir painel</button>
-          <Link to="/" className="mt-3 block py-2 text-center font-semibold underline underline-offset-4">Voltar para a loja</Link>
-        </div>
-      </main>
-    )
+  async function entrar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const dados = new FormData(e.currentTarget)
+    setErro(null)
+    setEnviando(true)
+    const r = await entrarDono(String(dados.get('email') ?? ''), String(dados.get('senha') ?? ''))
+    setEnviando(false)
+    if (!r.ok) setErro(r.erro)
   }
+
+  return (
+    <main className="grid min-h-dvh place-items-center bg-tinta p-4">
+      <form onSubmit={entrar} className="grid w-full max-w-sm gap-4 rounded-3xl bg-white p-7">
+        <Marca />
+        <h1 className="mt-2 text-2xl font-bold">Painel da loja</h1>
+        {DEMONSTRACAO
+          ? <p className="text-tinta-suave">Nesta demonstração o painel abre sem senha e mostra só os pedidos feitos neste navegador.</p>
+          : (
+            <>
+              <Campo rotulo="E-mail" name="email" type="email" autoComplete="username" required />
+              <Campo rotulo="Senha" name="senha" type="password" autoComplete="current-password" required />
+            </>
+          )}
+        {erro && <Aviso>{erro}</Aviso>}
+        <button className="botao botao-primario w-full" disabled={enviando}>{DEMONSTRACAO ? 'Abrir painel' : 'Entrar'}</button>
+        <Link to="/" className="py-2 text-center font-semibold underline underline-offset-4">Voltar para a loja</Link>
+      </form>
+    </main>
+  )
+}
+
+export function PainelLayout() {
+  const { donoLogado, sairDono, aberta, definirAberta } = useLoja()
+
+  if (!donoLogado) return <EntrarPainel />
 
   return (
     <div className="min-h-dvh bg-fundo">
@@ -41,17 +69,18 @@ export function PainelLayout() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <button role="switch" aria-checked={aberta} onClick={() => definirAberta(!aberta)} className="flex min-h-11 items-center gap-2 rounded-full px-2 font-semibold">
+            <button role="switch" aria-checked={aberta} onClick={() => void definirAberta(!aberta)} className="flex min-h-11 items-center gap-2 rounded-full px-2 font-semibold">
               <span className={`flex h-6 w-11 rounded-full p-0.5 transition-colors ${aberta ? 'bg-[#5cb85c]' : 'bg-white/30'}`}>
                 <span className={`size-5 rounded-full bg-white transition-transform ${aberta ? 'translate-x-5' : ''}`} />
               </span>
               <span><span className="sr-only sm:not-sr-only">Loja </span>{aberta ? 'aberta' : 'fechada'}</span>
             </button>
-            <button onClick={sairDono} aria-label="Sair do painel" className="grid size-11 place-items-center rounded-full hover:bg-white/10"><LogOut size={19} /></button>
+            <button onClick={() => void sairDono()} aria-label="Sair do painel" className="grid size-11 place-items-center rounded-full hover:bg-white/10"><LogOut size={19} /></button>
           </div>
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6"><Outlet /></main>
+      <AvisoGeral />
     </div>
   )
 }

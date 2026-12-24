@@ -1,10 +1,9 @@
 import { Link, Navigate } from 'react-router'
 import { textoEndereco } from '../../lib/textos'
-import { useCliente, useLoja } from '../../store/loja'
+import { useLoja } from '../../store/loja'
 
 export function Conta() {
-  const cliente = useCliente()
-  const sair = useLoja((s) => s.sair)
+  const { cliente, sair } = useLoja()
   if (!cliente) return <Navigate to="/entrar" replace />
   return (
     <div className="mx-auto max-w-md px-4 pt-10">

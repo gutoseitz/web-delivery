@@ -1,14 +1,14 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { ItemCarrinho } from '../types'
+import type { Cupom, ItemCarrinho } from '@comum/tipos.ts'
 
 interface Carrinho {
   itens: ItemCarrinho[]
-  cupom: string | null
+  cupom: Cupom | null
   aberto: boolean
   adicionar(item: Omit<ItemCarrinho, 'id'>): void
   mudarQuantidade(id: string, quantidade: number): void
-  definirCupom(codigo: string | null): void
+  definirCupom(cupom: Cupom | null): void
   abrir(aberto: boolean): void
   esvaziar(): void
 }
@@ -43,7 +43,11 @@ export const useCarrinho = create<Carrinho>()(
       abrir: (aberto) => set({ aberto }),
       esvaziar: () => set({ itens: [], cupom: null }),
     }),
-    { name: CHAVE, version: 1, partialize: ({ itens, cupom }) => ({ itens, cupom }) },
+    { name: CHAVE, version: 2,
+      partialize: ({ itens, cupom }) => ({ itens, cupom }),
+      // Na v1 o cupom era só o código.
+      migrate: (gravado) => ({ ...(gravado as Carrinho), cupom: null }),
+    },
   ),
 )
 

@@ -2,15 +2,15 @@ import { Check } from 'lucide-react'
 import { Link, Navigate, useParams } from 'react-router'
 import { ListaItens } from '../../components/ListaItens'
 import { ResumoValores } from '../../components/ResumoValores'
-import { reais } from '../../lib/dinheiro'
-import { dataHora, ETAPAS, hora, nomeStatus } from '../../lib/status'
+import { reais } from '@comum/dinheiro.ts'
+import { dataHora, ETAPAS, hora, nomeStatus } from '@comum/status.ts'
 import { textoEndereco, textoPagamento } from '../../lib/textos'
 import { useLoja } from '../../store/loja'
 
 export function MeusPedidos() {
-  const { pedidos, clienteId } = useLoja()
-  if (!clienteId) return <Navigate to="/entrar" replace />
-  const meus = pedidos.filter((p) => p.clienteId === clienteId)
+  const { pedidos, cliente } = useLoja()
+  if (!cliente) return <Navigate to="/entrar" replace />
+  const meus = pedidos.filter((p) => p.clienteId === cliente.id)
   return (
     <div className="mx-auto max-w-2xl px-4 pt-10 sm:px-6">
       <h1 className="font-display text-4xl">Meus pedidos</h1>
@@ -44,9 +44,9 @@ export function MeusPedidos() {
 
 export function AcompanharPedido() {
   const { id } = useParams()
-  const { loja, pedidos, clienteId, cancelarPedido } = useLoja()
-  if (!clienteId) return <Navigate to="/entrar" replace />
-  const p = pedidos.find((x) => x.id === id && x.clienteId === clienteId)
+  const { loja, pedidos, cliente, cancelarMeuPedido } = useLoja()
+  if (!cliente) return <Navigate to="/entrar" replace />
+  const p = pedidos.find((x) => x.id === id && x.clienteId === cliente.id)
   if (!p) {
     return (
       <div className="mx-auto max-w-md px-4 pt-20 text-center">
@@ -88,7 +88,7 @@ export function AcompanharPedido() {
             </ol>
           )}
           {p.status === 'recebido' && (
-            <button className="botao botao-contorno mt-7" onClick={() => { if (confirm(`Cancelar o pedido ${p.numero}?`)) cancelarPedido(p.id, 'cliente') }}>Cancelar pedido</button>
+            <button className="botao botao-contorno mt-7" onClick={() => { if (confirm(`Cancelar o pedido ${p.numero}?`)) void cancelarMeuPedido(p.id) }}>Cancelar pedido</button>
           )}
           {cancelado && <Link to="/" className="botao botao-primario">Fazer outro pedido</Link>}
         </div>

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { ListaItens } from '../../components/ListaItens'
-import { reais } from '../../lib/dinheiro'
-import { hojeISO } from '../../lib/precos'
-import { acaoStatus, dataHora, hora, nomeStatus } from '../../lib/status'
+import { reais } from '@comum/dinheiro.ts'
+import { hojeISO } from '@comum/precos.ts'
+import { acaoStatus, dataHora, hora, nomeStatus } from '@comum/status.ts'
 import { textoEndereco, textoPagamento } from '../../lib/textos'
 import { useLoja } from '../../store/loja'
-import type { Pedido, StatusPedido } from '../../types'
+import type { Pedido, StatusPedido } from '@comum/tipos.ts'
 
 const COLUNAS: { status: StatusPedido; nome: string; vazio: string; cor: string }[] = [
   { status: 'recebido', nome: 'Novos', vazio: 'Pedidos novos aparecem aqui na hora.', cor: 'bg-tomate text-white' },
@@ -31,9 +31,9 @@ function Cartao({ p, agora }: { p: Pedido; agora: number }) {
         <p><b className="tabular-nums">{reais(p.total)}</b> em {textoPagamento(p)}{p.cupom && `, cupom ${p.cupom}`}</p>
       </div>
       <div className="mt-4 flex gap-2">
-        <button className="botao botao-escuro flex-1 px-3" onClick={() => avancarPedido(p.id, p.status)}>{acaoStatus(p.status, p.entrega)}</button>
+        <button className="botao botao-escuro flex-1 px-3" onClick={() => void avancarPedido(p.id, p.status)}>{acaoStatus(p.status, p.entrega)}</button>
         <button className="botao px-3 text-tomate hover:bg-tomate-claro" aria-label={`Cancelar pedido ${p.numero}`}
-          onClick={() => { if (confirm(`Cancelar o pedido ${p.numero} de ${p.clienteNome}?`)) cancelarPedido(p.id, 'dono') }}>Cancelar</button>
+          onClick={() => { if (confirm(`Cancelar o pedido ${p.numero} de ${p.clienteNome}?`)) void cancelarPedido(p.id) }}>Cancelar</button>
       </div>
     </li>
   )

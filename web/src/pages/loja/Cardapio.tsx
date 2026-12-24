@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Foto, Imagem } from '../../components/Foto'
 import { ProdutoModal } from '../../components/ProdutoModal'
-import { CATEGORIAS } from '../../config/cardapio'
-import { reais } from '../../lib/dinheiro'
+import { CATEGORIAS } from '@comum/cardapio.ts'
+import { reais } from '@comum/dinheiro.ts'
 import { useLoja } from '../../store/loja'
-import type { Produto } from '../../types'
+import type { Produto } from '@comum/tipos.ts'
 
 export function Cardapio() {
   const { loja, produtos } = useLoja()

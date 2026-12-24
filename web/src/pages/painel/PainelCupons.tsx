@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Aviso, Campo } from '../../components/Campo'
-import { lerReais, reais } from '../../lib/dinheiro'
-import { descreverCupom, hojeISO } from '../../lib/precos'
+import { lerReais, reais } from '@comum/dinheiro.ts'
+import { descreverCupom, hojeISO } from '@comum/precos.ts'
 import { normalizarCodigo, useLoja } from '../../store/loja'
-import type { Cupom, TipoCupom } from '../../types'
+import type { Cupom, TipoCupom } from '@comum/tipos.ts'
 
 function regras(c: Cupom): string {
   return [
@@ -19,7 +19,7 @@ export function PainelCupons() {
   const [tipo, setTipo] = useState<TipoCupom>('percentual')
   const [erro, setErro] = useState<string | null>(null)
 
-  function criar(e: FormEvent<HTMLFormElement>) {
+  async function criar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
     const dados = new FormData(form)
@@ -39,7 +39,7 @@ export function PainelCupons() {
     const minimo = ler('minimo') ? lerReais(ler('minimo')) : 0
     if (minimo === null) return setErro('Escreva o pedido mínimo assim: 50,00.')
 
-    const r = criarCupom({ codigo, tipo, valor, minimo, soPrimeiroPedido: dados.has('primeiro'), validade: ler('validade') || undefined, ativo: true })
+    const r = await criarCupom({ codigo, tipo, valor, minimo, soPrimeiroPedido: dados.has('primeiro'), validade: ler('validade') || undefined })
     if (!r.ok) return setErro(r.erro)
     setErro(null)
     setTipo('percentual')
@@ -61,7 +61,7 @@ export function PainelCupons() {
                   <p>{regras(c)}</p>
                   <p className="text-sm text-tinta-suave">{usos === 0 ? 'Ainda não usado' : `Usado em ${usos} ${usos === 1 ? 'pedido' : 'pedidos'}`}</p>
                 </div>
-                <button className="botao botao-contorno" aria-label={`${c.ativo ? 'Desativar' : 'Ativar'} ${c.codigo}`} onClick={() => alternarCupom(c.codigo)}>{c.ativo ? 'Desativar' : 'Ativar'}</button>
+                <button className="botao botao-contorno" aria-label={`${c.ativo ? 'Desativar' : 'Ativar'} ${c.codigo}`} onClick={() => void alternarCupom(c.codigo, !c.ativo)}>{c.ativo ? 'Desativar' : 'Ativar'}</button>
               </li>
             )
           })}

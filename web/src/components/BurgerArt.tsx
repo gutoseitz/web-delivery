@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { TipoCamada } from '../types'
+import type { TipoCamada } from '@comum/tipos.ts'
 
 /** Altura que cada camada ocupa na pilha e o desenho dela, com y=0 no topo da camada. */
 const CAMADAS: Record<TipoCamada, { altura: number; desenho: ReactNode }> = {

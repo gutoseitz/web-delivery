@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { reais } from '../lib/dinheiro'
-import { calcularSubtotal, precoUnitario } from '../lib/precos'
+import { reais } from '@comum/dinheiro.ts'
+import { calcularSubtotal, precoUnitario } from '@comum/precos.ts'
 import { detalhesItem } from '../lib/textos'
 import { useCarrinho } from '../store/carrinho'
 import { useLoja } from '../store/loja'
@@ -35,7 +35,14 @@ export function CarrinhoGaveta() {
             <ul className="flex-1 overflow-y-auto px-5">
               {itens.map((item) => {
                 const produto = produtos.find((p) => p.id === item.produtoId)
-                if (!produto) return null
+                if (!produto) {
+                  return (
+                    <li key={item.id} className="flex items-center justify-between gap-4 border-b border-linha py-4">
+                      <span className="font-semibold text-tomate">Este item saiu do cardápio.</span>
+                      <button className="min-h-11 px-2 font-semibold underline underline-offset-4" onClick={() => mudarQuantidade(item.id, 0)}>Remover</button>
+                    </li>
+                  )
+                }
                 const detalhes = detalhesItem(item, produto)
                 return (
                   <li key={item.id} className="flex gap-4 border-b border-linha py-4">

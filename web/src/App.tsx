@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { createBrowserRouter, Link, RouterProvider } from 'react-router'
 import { LojaLayout } from './components/LojaLayout'
 import { PainelLayout } from './components/PainelLayout'
@@ -10,6 +11,7 @@ import { PainelCardapio } from './pages/painel/PainelCardapio'
 import { PainelCupons } from './pages/painel/PainelCupons'
 import { PainelLoja } from './pages/painel/PainelLoja'
 import { PainelPedidos } from './pages/painel/PainelPedidos'
+import { useLoja } from './store/loja'
 
 function NaoEncontrada() {
   return (
@@ -46,4 +48,21 @@ const rotas = createBrowserRouter([
   },
 ], { basename: import.meta.env.BASE_URL })
 
-export const App = () => <RouterProvider router={rotas} />
+export function App() {
+  const { situacao, carregar } = useLoja()
+  useEffect(() => { void carregar() }, [carregar])
+  if (situacao === 'pronta') return <RouterProvider router={rotas} />
+  return (
+    <main className="grid min-h-dvh place-items-center p-6 text-center">
+      {situacao === 'carregando'
+        ? <p role="status" className="text-lg font-semibold">Abrindo a loja...</p>
+        : (
+          <div>
+            <h1 className="font-display text-3xl">Não consegui abrir a loja</h1>
+            <p className="mt-2 mb-6 text-tinta-suave">Confira a internet e tente de novo.</p>
+            <button className="botao botao-primario" onClick={() => void carregar()}>Tentar de novo</button>
+          </div>
+        )}
+    </main>
+  )
+}

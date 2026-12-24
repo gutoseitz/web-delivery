@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { FiguraSimples, Produto } from '../types'
+import type { FiguraSimples, Produto } from '@comum/tipos.ts'
 import { BurgerArt } from './BurgerArt'
 
 const FIGURAS: Record<FiguraSimples, ReactNode> = {

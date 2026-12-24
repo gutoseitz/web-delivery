@@ -54,6 +54,9 @@ export interface Produto {
   ingredientes?: Ingrediente[]
 }
 
+/** O que o dono preenche ao criar ou editar um produto. */
+export type DadosProduto = Pick<Produto, 'nome' | 'descricao' | 'categoria' | 'preco' | 'foto'>
+
 export interface ItemCarrinho {
   id: string
   produtoId: string
@@ -85,8 +88,6 @@ export interface Cliente {
   nome: string
   email: string
   telefone: string
-  senhaHash: string
-  sal: string
   endereco?: Endereco
 }
 
@@ -130,3 +131,20 @@ export interface Pedido extends Totais {
   status: StatusPedido
   historico: { status: StatusPedido; em: string }[]
 }
+
+export interface NovoPedido {
+  itens: ItemCarrinho[]
+  entrega: FormaEntrega
+  endereco?: Endereco
+  pagamento: FormaPagamento
+  trocoPara?: Centavos
+  codigoCupom?: string
+  /** Total que o cliente viu na tela. Se o preço mudou nesse meio-tempo, o pedido é recusado. */
+  totalEsperado: Centavos
+}
+
+export interface NovoCliente { nome: string; email: string; telefone: string; senha: string }
+
+export interface ConsultaCupom { codigo: string; subtotal: Centavos; entrega: FormaEntrega }
+
+export type Resultado<T = undefined> = { ok: true; valor: T } | { ok: false; erro: string }

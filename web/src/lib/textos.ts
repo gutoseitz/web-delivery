@@ -1,6 +1,6 @@
-import { ADICIONAIS } from '../config/cardapio'
-import type { Endereco, ItemCarrinho, Pedido, Produto } from '../types'
-import { reais } from './dinheiro'
+import { ADICIONAIS } from '@comum/cardapio.ts'
+import type { Endereco, ItemCarrinho, Pedido, Produto } from '@comum/tipos.ts'
+import { reais } from '@comum/dinheiro.ts'
 
 export const textoEndereco = (e: Endereco) => `${e.rua}, ${e.numero}, ${e.bairro}${e.complemento ? ` (${e.complemento})` : ''}`
 

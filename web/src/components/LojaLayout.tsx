@@ -1,14 +1,14 @@
 import { ReceiptText, ShoppingBag, User } from 'lucide-react'
 import { Link, Outlet, ScrollRestoration } from 'react-router'
-import { DEMONSTRACAO } from '../config/loja'
+import { DEMONSTRACAO } from '../config/modo'
 import { useCarrinho } from '../store/carrinho'
-import { useCliente, useLoja } from '../store/loja'
+import { useLoja } from '../store/loja'
+import { AvisoGeral } from './AvisoGeral'
 import { CarrinhoGaveta } from './CarrinhoGaveta'
 import { Marca } from './Marca'
 
 export function LojaLayout() {
-  const cliente = useCliente()
-  const { aberta, loja } = useLoja()
+  const { aberta, cliente, loja } = useLoja()
   const { itens, abrir } = useCarrinho()
   const quantidade = itens.reduce((s, i) => s + i.quantidade, 0)
   const item = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 font-semibold hover:bg-fundo'
@@ -38,6 +38,7 @@ export function LojaLayout() {
           <Link to="/painel" className="py-2 text-white/80 underline-offset-4 hover:underline">Área da loja</Link>
         </div>
       </footer>
+      <AvisoGeral />
       <CarrinhoGaveta />
       {/* Ao abrir direto pelo endereço a chave é sempre 'default'; o caminho evita herdar a rolagem de outra página. */}
       <ScrollRestoration getKey={(l) => (l.key === 'default' ? l.pathname : l.key)} />

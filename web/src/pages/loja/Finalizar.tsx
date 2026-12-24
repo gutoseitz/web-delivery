@@ -2,12 +2,12 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { Aviso, Campo } from '../../components/Campo'
 import { ResumoValores } from '../../components/ResumoValores'
-import { lerReais, reais } from '../../lib/dinheiro'
-import { calcularSubtotal, calcularTotais, descreverCupom, precoUnitario, recusaCupom } from '../../lib/precos'
+import { lerReais, reais } from '@comum/dinheiro.ts'
+import { calcularSubtotal, calcularTotais, descreverCupom, precoUnitario, recusaCupom } from '@comum/precos.ts'
 import { detalhesItem } from '../../lib/textos'
 import { useCarrinho } from '../../store/carrinho'
-import { normalizarCodigo, pedidosValidos, useCliente, useLoja } from '../../store/loja'
-import type { FormaEntrega, FormaPagamento } from '../../types'
+import { normalizarCodigo, pedidosValidos, useLoja } from '../../store/loja'
+import type { FormaEntrega, FormaPagamento } from '@comum/tipos.ts'
 
 function Opcao({ nome, valor, atual, aoMudar, titulo, detalhe }: {
   nome: string; valor: string; atual: string; aoMudar: () => void; titulo: string; detalhe?: string
@@ -21,15 +21,15 @@ function Opcao({ nome, valor, atual, aoMudar, titulo, detalhe }: {
 }
 
 export function Finalizar() {
-  const cliente = useCliente()
-  const { loja, produtos, cupons, pedidos, fazerPedido } = useLoja()
-  const { itens, cupom: codigo, definirCupom, esvaziar } = useCarrinho()
+  const { cliente, loja, produtos, pedidos, consultarCupom, fazerPedido } = useLoja()
+  const { itens, cupom, definirCupom, esvaziar } = useCarrinho()
   const navegar = useNavigate()
   const [entrega, setEntrega] = useState<FormaEntrega>('entrega')
   const [pagamento, setPagamento] = useState<FormaPagamento>('pix')
   const [textoCupom, setTextoCupom] = useState('')
   const [erroCupom, setErroCupom] = useState<string>()
   const [erro, setErro] = useState<string | null>(null)
+  const [enviando, setEnviando] = useState(false)
 
   if (!cliente) return <Navigate to="/entrar?voltar=/finalizar" replace />
   if (itens.length === 0) {
@@ -43,19 +43,18 @@ export function Finalizar() {
 
   const subtotal = calcularSubtotal(itens, produtos)
   const ctx = { subtotal, entrega, pedidosAnteriores: pedidosValidos(pedidos, cliente.id) }
-  const cupom = cupons.find((c) => c.codigo === codigo)
-  const recusa = codigo ? recusaCupom(cupom, ctx) : null
-  const totais = calcularTotais(subtotal, loja.frete, entrega, recusa ? undefined : cupom)
+  const recusa = cupom ? recusaCupom(cupom, ctx) : null
+  const totais = calcularTotais(subtotal, loja.frete, entrega, recusa || !cupom ? undefined : cupom)
 
-  function aplicarCupom() {
+  async function aplicarCupom() {
     const novo = normalizarCodigo(textoCupom)
     if (!novo) return
-    const motivo = recusaCupom(cupons.find((c) => c.codigo === novo), ctx)
-    setErroCupom(motivo ?? undefined)
-    if (!motivo) { definirCupom(novo); setTextoCupom('') }
+    const r = await consultarCupom({ codigo: novo, subtotal, entrega })
+    setErroCupom(r.ok ? undefined : r.erro)
+    if (r.ok) { definirCupom(r.valor); setTextoCupom('') }
   }
 
-  function enviar(e: FormEvent<HTMLFormElement>) {
+  async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const dados = new FormData(e.currentTarget)
     const ler = (nome: string) => String(dados.get(nome) ?? '').trim()
@@ -65,13 +64,17 @@ export function Finalizar() {
       if (valor === null) return setErro('Escreva o valor do troco assim: 100,00.')
       trocoPara = valor
     }
-    const r = fazerPedido({
+    setErro(null)
+    setEnviando(true)
+    const r = await fazerPedido({
       itens, entrega, pagamento, trocoPara,
       endereco: entrega === 'entrega'
         ? { rua: ler('rua'), numero: ler('numero'), bairro: ler('bairro'), complemento: ler('complemento') }
         : undefined,
-      codigoCupom: codigo && !recusa ? codigo : undefined,
+      codigoCupom: cupom && !recusa ? cupom.codigo : undefined,
+      totalEsperado: totais.total,
     })
+    setEnviando(false)
     if (!r.ok) return setErro(r.erro)
     navegar(`/pedidos/${r.valor.id}`, { replace: true })
     esvaziar()
@@ -122,10 +125,10 @@ export function Finalizar() {
             )
           })}
         </ul>
-        {codigo ? (
+        {cupom ? (
           <div className="mb-5 rounded-xl bg-white p-3">
             <div className="flex items-center justify-between gap-2">
-              <span><b>{codigo}</b>{cupom && <span className="block text-sm text-tinta-suave">{descreverCupom(cupom)}</span>}</span>
+              <span><b>{cupom.codigo}</b><span className="block text-sm text-tinta-suave">{descreverCupom(cupom)}</span></span>
               <button type="button" className="min-h-11 px-2 font-semibold underline underline-offset-4" onClick={() => definirCupom(null)}>Remover</button>
             </div>
             {recusa && <p role="status" className="text-sm font-medium text-tomate">Não aplicado. {recusa}</p>}
@@ -134,14 +137,14 @@ export function Finalizar() {
           <div className="mb-5 flex items-start gap-2">
             <Campo rotulo="Cupom de desconto" value={textoCupom} erro={erroCupom} className="flex-1" autoCapitalize="characters" autoComplete="off"
               onChange={(e) => { setTextoCupom(e.target.value); setErroCupom(undefined) }}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); aplicarCupom() } }} />
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void aplicarCupom() } }} />
             <button type="button" className="botao botao-contorno mt-6 bg-white" onClick={aplicarCupom}>Aplicar</button>
           </div>
         )}
-        <ResumoValores {...totais} cupom={codigo ?? undefined} />
+        <ResumoValores {...totais} cupom={cupom?.codigo} />
         <div className="mt-5 grid gap-3">
           {erro && <Aviso>{erro}</Aviso>}
-          <button className="botao botao-primario w-full text-lg">Fazer pedido</button>
+          <button className="botao botao-primario w-full text-lg" disabled={enviando}>{enviando ? 'Enviando...' : 'Fazer pedido'}</button>
         </div>
       </aside>
     </form>

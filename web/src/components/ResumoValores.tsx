@@ -1,5 +1,5 @@
-import { reais } from '../lib/dinheiro'
-import type { Totais } from '../types'
+import { reais } from '@comum/dinheiro.ts'
+import type { Totais } from '@comum/tipos.ts'
 
 export function ResumoValores({ subtotal, frete, desconto, total, cupom }: Totais & { cupom?: string }) {
   return (

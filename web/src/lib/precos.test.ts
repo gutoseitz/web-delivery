@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { CUPONS, PRODUTOS } from '../config/cardapio'
-import type { Cupom } from '../types'
-import { lerReais } from './dinheiro'
-import { calcularSubtotal, calcularTotais, recusaCupom } from './precos'
-import { acaoStatus, proximoStatus } from './status'
+import { CUPONS, PRODUTOS } from '@comum/cardapio.ts'
+import type { Cupom } from '@comum/tipos.ts'
+import { lerReais } from '@comum/dinheiro.ts'
+import { calcularSubtotal, calcularTotais, recusaCupom } from '@comum/precos.ts'
+import { acaoStatus, proximoStatus } from '@comum/status.ts'
 
 const cupom = (codigo: string) => CUPONS.find((c) => c.codigo === codigo)!
 const ctx = { subtotal: 8000, entrega: 'entrega' as const, pedidosAnteriores: 0, hoje: '2026-06-10' }

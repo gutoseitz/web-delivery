@@ -1,0 +1,28 @@
+# Site e API no mesmo serviço do Render. O banco PostgreSQL fica fora daqui, no Neon.
+services:
+  - type: web
+    name: web-delivery
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: npm ci --include=dev --prefix web && npm run build:api --prefix web && npm ci --omit=dev --prefix api
+    startCommand: npm start --prefix api
+    healthCheckPath: /api/saude
+    envVars:
+      - key: NODE_VERSION
+        value: 26.13.1
+      - key: NODE_ENV
+        value: production
+      # Cloudflare, proxy do Render e o servidor: com 3, a API vê o IP do visitante.
+      - key: TRUSTED_PROXIES
+        value: 3
+      # Define que dia é "hoje" para a validade dos cupons.
+      - key: FUSO
+        value: America/Campo_Grande
+      # Preenchidos no painel do Render, nunca aqui.
+      - key: DATABASE_URL
+        sync: false
+      - key: DONO_EMAIL
+        sync: false
+      - key: DONO_SENHA
+        sync: false

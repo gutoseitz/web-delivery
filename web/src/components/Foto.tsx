@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Produto } from '../types'
+import type { Produto } from '@comum/tipos.ts'
 import { Figura } from './Figura'
 
 /** Pede ao Unsplash a imagem já no tamanho certo; outros endereços passam direto. */
@@ -21,7 +21,7 @@ export function Imagem({ src, largura, className = '', prioridade = false, aoFal
 export function Foto({ produto, largura, className = '' }: { produto: Produto; largura: number; className?: string }) {
   const [falhou, setFalhou] = useState<string>()
   if (!produto.foto || falhou === produto.foto) {
-    return <span className={`flex items-center justify-center bg-fundo p-[8%] ${className}`}><Figura produto={produto} className="h-full w-full" /></span>
+    return <span className={`flex items-center justify-center bg-fundo ${className}`}><Figura produto={produto} className="size-5/6" /></span>
   }
   return <Imagem src={produto.foto} largura={largura} className={className} aoFalhar={() => setFalhou(produto.foto)} />
 }
