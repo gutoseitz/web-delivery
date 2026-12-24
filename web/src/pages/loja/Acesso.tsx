@@ -51,6 +51,12 @@ export function Acesso({ modo }: { modo: 'entrar' | 'cadastro' }) {
         {cadastro ? 'Já tem conta? ' : 'Primeira vez aqui? '}
         <Link to={(cadastro ? '/entrar' : '/cadastro') + sufixo} className="font-semibold underline underline-offset-4">{cadastro ? 'Entrar' : 'Criar conta'}</Link>
       </p>
+      {!cadastro && (
+        <p className="mt-6 border-t border-linha pt-6">
+          Esta entrada é para clientes. É o dono da loja?{' '}
+          <Link to="/painel" className="font-semibold underline underline-offset-4">Abrir o painel</Link>
+        </p>
+      )}
     </div>
   )
 }
