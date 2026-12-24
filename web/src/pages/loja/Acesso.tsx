@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { Aviso, Campo } from '../../components/Campo'
-import { DEMONSTRACAO } from '../../config/modo'
+import { DEMONSTRACAO, LOJA_DE_TESTE } from '../../config/modo'
 import { useLoja } from '../../store/loja'
 
 export function Acesso({ modo }: { modo: 'entrar' | 'cadastro' }) {
@@ -37,7 +37,7 @@ export function Acesso({ modo }: { modo: 'entrar' | 'cadastro' }) {
     <div className="mx-auto max-w-md px-4 pt-12">
       <h1 className="font-display text-4xl">{cadastro ? 'Criar conta' : 'Entrar'}</h1>
       <p className="mt-2 text-tinta-suave">{cadastro ? 'Leva um minuto. Depois é só pedir.' : 'Entre para fechar e acompanhar seus pedidos.'}</p>
-      {DEMONSTRACAO && <p className="mt-4 rounded-xl bg-fundo px-4 py-3">Demonstração: use dados inventados. Eles ficam só neste navegador.</p>}
+      {LOJA_DE_TESTE && <p className="mt-4 rounded-xl bg-fundo px-4 py-3">Demonstração: use dados inventados{DEMONSTRACAO && ', que ficam só neste navegador'}.</p>}
       <form key={modo} onSubmit={enviar} className="mt-7 grid gap-4">
         {cadastro && <Campo rotulo="Nome" name="nome" autoComplete="name" required pattern=".*\S.*" maxLength={80} />}
         <Campo rotulo="E-mail" name="email" type="email" autoComplete="email" required />

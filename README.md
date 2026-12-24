@@ -2,6 +2,8 @@
 
 Demonstração: https://gutoseitz.github.io/web-delivery/ (painel do dono em [/painel](https://gutoseitz.github.io/web-delivery/painel))
 
+Versão completa, com API e banco: https://web-delivery-mygi.onrender.com/ (o primeiro acesso pode levar cerca de um minuto, porque o servidor gratuito desliga sem uso)
+
 Sistema de pedidos online para qualquer estabelecimento. O cardápio de exemplo é de uma hamburgueria.
 
 **Loja (cliente):** cadastro, cardápio, personalização do produto, carrinho, cupom, entrega ou retirada e acompanhamento do pedido.
@@ -52,6 +54,8 @@ O `render.yaml` publica site e API juntos no Render, com o banco no Neon. No pai
 
 - `DATABASE_URL`: endereço do banco.
 - `DONO_EMAIL` e `DONO_SENHA`: conta do dono, criada na primeira vez que a API sobe. Para trocar a senha depois, rode `npm run dono` em `api` com as três variáveis definidas.
+
+Para vender de verdade, tire `VITE_LOJA_DE_TESTE` do `render.yaml`: é ela que mostra o aviso de demonstração.
 
 ## Adaptar para outra loja
 
