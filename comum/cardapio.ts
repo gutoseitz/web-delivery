@@ -1,5 +1,5 @@
 // Cardápio de exemplo: uma hamburgueria. Para outro tipo de loja, troque categorias, produtos e adicionais aqui.
-import type { Adicional, Categoria, Cupom, Ingrediente, Produto, TipoCamada } from './tipos.ts'
+import type { Adicional, Categoria, Cupom, GrupoOpcoes, Ingrediente, Produto, TipoCamada } from './tipos.ts'
 
 export const CATEGORIAS: Categoria[] = [
   { id: 'burgers', nome: 'Hambúrgueres', destaque: true },
@@ -15,6 +15,34 @@ export const ADICIONAIS: Adicional[] = [
   { id: 'mais-ovo', nome: 'Ovo', preco: 350, camada: 'ovo' },
   { id: 'mais-picles', nome: 'Picles', preco: 250, camada: 'picles' },
 ]
+
+const gratis = (id: string, nome: string) => ({ id, nome, preco: 0 })
+
+export const GRUPOS: GrupoOpcoes[] = [
+  { id: 'ponto', nome: 'Ponto da carne', minimo: 1, maximo: 1, opcoes: [
+    gratis('mal', 'Mal passada'), gratis('ao-ponto', 'Ao ponto'), gratis('ponto-bem', 'Ao ponto para bem'), gratis('bem', 'Bem passada'),
+  ] },
+  { id: 'molhos', nome: 'Molhos', minimo: 0, maximo: 2, opcoes: [
+    gratis('maionese', 'Maionese da casa'), gratis('barbecue', 'Barbecue'), gratis('mostarda-mel', 'Mostarda e mel'), gratis('pimenta', 'Pimenta da casa'),
+  ] },
+  { id: 'acompanhamento', nome: 'Acompanhamentos', minimo: 0, maximo: 3, opcoes: [
+    { id: 'batata-p', nome: 'Batata pequena', preco: 990 },
+    { id: 'aneis-p', nome: 'Anéis de cebola (4 un.)', preco: 1090 },
+    { id: 'coleslaw', nome: 'Salada de repolho', preco: 690 },
+  ] },
+]
+
+/** O smash é fino e sai sempre bem passado; o ponto só vale para os burgers altos. */
+const GRUPOS_DO_PRODUTO: Record<string, string[]> = {
+  fagulha: ['molhos', 'acompanhamento'],
+  labareda: ['molhos', 'acompanhamento'],
+  fogueira: ['ponto', 'molhos', 'acompanhamento'],
+  madrugada: ['ponto', 'molhos', 'acompanhamento'],
+  estalo: ['molhos', 'acompanhamento'],
+  horta: ['molhos', 'acompanhamento'],
+  batata: ['molhos'],
+  aneis: ['molhos'],
+}
 
 const ing = (id: string, nome: string, camada: TipoCamada): Ingrediente => ({ id, nome, camada, removivel: true })
 const fixo = (id: string, nome: string, camada: TipoCamada): Ingrediente => ({ id, nome, camada })
@@ -77,7 +105,7 @@ const produtos: Produto[] = [
   { id: 'brownie', nome: 'Brownie', descricao: 'Chocolate meio amargo com nozes.', preco: 1490, categoria: 'sobremesas', disponivel: true, figura: 'brownie' },
 ]
 
-export const PRODUTOS: Produto[] = produtos.map((p) => ({ ...p, foto: FOTOS[p.id] }))
+export const PRODUTOS: Produto[] = produtos.map((p) => ({ ...p, foto: FOTOS[p.id], grupos: GRUPOS_DO_PRODUTO[p.id] ?? [] }))
 
 export const CUPONS: Cupom[] = [
   { codigo: 'CHEGUEI', tipo: 'valor', valor: 1500, minimo: 5000, soPrimeiroPedido: true, ativo: true },

@@ -12,6 +12,7 @@ import { Quantidade } from './Quantidade'
 export function CarrinhoGaveta() {
   const { itens, aberto, abrir, mudarQuantidade } = useCarrinho()
   const produtos = useLoja((s) => s.produtos)
+  const grupos = useLoja((s) => s.grupos)
   const lojaAberta = useLoja((s) => s.aberta)
   const navegar = useNavigate()
   if (!aberto) return null
@@ -43,7 +44,7 @@ export function CarrinhoGaveta() {
                     </li>
                   )
                 }
-                const detalhes = detalhesItem(item, produto)
+                const detalhes = detalhesItem(item, produto, grupos)
                 return (
                   <li key={item.id} className="flex gap-4 border-b border-linha py-4">
                     <Foto produto={produto} largura={80} className="size-20 shrink-0 rounded-xl" />
@@ -53,7 +54,7 @@ export function CarrinhoGaveta() {
                       {!produto.disponivel && <p className="text-sm font-semibold text-tomate">Acabou. Remova para continuar.</p>}
                       <div className="mt-2 flex items-center justify-between">
                         <Quantidade valor={item.quantidade} minimo={0} nome={produto.nome} aoMudar={(n) => mudarQuantidade(item.id, n)} />
-                        <span className="font-semibold tabular-nums">{reais(precoUnitario(produto, item.adicionais) * item.quantidade)}</span>
+                        <span className="font-semibold tabular-nums">{reais(precoUnitario(produto, item, grupos) * item.quantidade)}</span>
                       </div>
                     </div>
                   </li>
@@ -61,7 +62,7 @@ export function CarrinhoGaveta() {
               })}
             </ul>
             <footer className="border-t border-linha p-5">
-              <p className="mb-3 flex justify-between text-lg font-bold">Itens <span className="tabular-nums">{reais(calcularSubtotal(itens, produtos))}</span></p>
+              <p className="mb-3 flex justify-between text-lg font-bold">Itens <span className="tabular-nums">{reais(calcularSubtotal(itens, produtos, grupos))}</span></p>
               {!lojaAberta && <p className="mb-3 text-sm text-tinta-suave">A loja está fechada agora. Seu carrinho fica guardado.</p>}
               <button className="botao botao-primario w-full" disabled={!lojaAberta} onClick={() => { fechar(); navegar('/finalizar') }}>
                 Continuar para a entrega

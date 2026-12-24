@@ -6,6 +6,7 @@ import type { Produto } from '@comum/tipos.ts'
 import { Aviso, Campo } from '../../components/Campo'
 import { Foto } from '../../components/Foto'
 import { Modal } from '../../components/Modal'
+import { SecaoGrupos } from '../../components/SecaoGrupos'
 import { useLoja } from '../../store/loja'
 
 const editar = (centavos: number) => (centavos / 100).toFixed(2).replace('.', ',')
@@ -52,7 +53,7 @@ function Linha({ p, aoEditar }: { p: Produto; aoEditar: () => void }) {
 }
 
 function FormularioProduto({ produto, aoFechar }: { produto?: Produto; aoFechar: () => void }) {
-  const { criarProduto, editarProduto, excluirProduto } = useLoja()
+  const { criarProduto, editarProduto, excluirProduto, grupos } = useLoja()
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
   const titulo = produto ? `Editar ${produto.nome}` : 'Novo produto'
@@ -63,7 +64,7 @@ function FormularioProduto({ produto, aoFechar }: { produto?: Produto; aoFechar:
     const ler = (n: string) => String(dados.get(n) ?? '').trim()
     const preco = lerReais(ler('preco'))
     if (!preco) return setErro('Escreva o preço assim: 24,90.')
-    const novo = { nome: ler('nome'), descricao: ler('descricao'), categoria: ler('categoria'), preco, foto: ler('foto') || undefined }
+    const novo = { nome: ler('nome'), descricao: ler('descricao'), categoria: ler('categoria'), preco, foto: ler('foto') || undefined, grupos: dados.getAll('grupos').map(String) }
     if (!novo.nome || !novo.descricao) return setErro('Preencha o nome e a descrição.')
     setEnviando(true)
     const r = produto ? await editarProduto(produto.id, novo) : await criarProduto(novo)
@@ -90,6 +91,16 @@ function FormularioProduto({ produto, aoFechar }: { produto?: Produto; aoFechar:
           <Campo rotulo="Preço (R$)" name="preco" required inputMode="decimal" defaultValue={produto && editar(produto.preco)} />
         </div>
         <Campo rotulo="Endereço da foto (opcional)" name="foto" type="url" pattern="https://.*" maxLength={500} defaultValue={produto?.foto} dica="Link de uma imagem na internet, começando com https://." />
+        {grupos.length > 0 && (
+          <fieldset>
+            <legend className="text-sm font-semibold">O cliente pode escolher</legend>
+            {grupos.map((g) => (
+              <label key={g.id} className="flex min-h-11 cursor-pointer items-center gap-2">
+                <input type="checkbox" name="grupos" value={g.id} defaultChecked={produto?.grupos?.includes(g.id)} className="size-5 accent-tomate" />{g.nome}
+              </label>
+            ))}
+          </fieldset>
+        )}
         {erro && <Aviso>{erro}</Aviso>}
         <div className="flex gap-3">
           <button className="botao botao-primario flex-1" disabled={enviando}>Salvar</button>
@@ -123,6 +134,7 @@ export function PainelCardapio() {
           </section>
         ))}
       </div>
+      <SecaoGrupos />
       {aberto && <FormularioProduto produto={aberto === 'novo' ? undefined : aberto} aoFechar={() => setAberto(null)} />}
     </>
   )

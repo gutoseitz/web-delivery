@@ -2,7 +2,7 @@ import { Router, type RequestHandler } from 'express'
 import { montarPedido } from '../../../comum/pedido.ts'
 import { hojeISO, recusaCupom } from '../../../comum/precos.ts'
 import type { Banco } from '../banco.ts'
-import { contarPedidos, lerCupom, lerLoja, lerProdutos, paraCliente, paraPedido } from '../dados.ts'
+import { contarPedidos, lerCupom, lerGrupos, lerLoja, lerProdutos, paraCliente, paraPedido } from '../dados.ts'
 import type { Eventos } from '../eventos.ts'
 import { hashSenha, Recusa, senhaConfere, type Sessoes } from '../seguranca.ts'
 import { esquemas, validar, validarId } from '../validacao.ts'
@@ -13,8 +13,8 @@ export function rotasCliente({ banco, sessoes, eventos, fuso, limiteEntrada, lim
   const r = Router()
 
   r.get('/loja', async (_req, res) => {
-    const [loja, produtos] = await Promise.all([lerLoja(banco), lerProdutos(banco)])
-    res.json({ ...loja, produtos })
+    const [loja, produtos, grupos] = await Promise.all([lerLoja(banco), lerProdutos(banco), lerGrupos(banco)])
+    res.json({ ...loja, produtos, grupos })
   })
 
   r.get('/sessao', async (req, res) => {
@@ -73,6 +73,7 @@ export function rotasCliente({ banco, sessoes, eventos, fuso, limiteEntrada, lim
       const montado = montarPedido(novo, {
         loja, aberta,
         produtos: await lerProdutos(c),
+        grupos: await lerGrupos(c),
         cupom: novo.codigoCupom ? await lerCupom(c, novo.codigoCupom) : undefined,
         pedidosAnteriores: await contarPedidos(c, clienteId),
         hoje: hojeISO(new Date(), fuso),
@@ -80,10 +81,12 @@ export function rotasCliente({ banco, sessoes, eventos, fuso, limiteEntrada, lim
       if (!montado.ok) throw new Recusa(422, montado.erro)
       const p = montado.valor
       if (endereco) await c.query('update usuarios set endereco = $2::jsonb where id = $1', [clienteId, endereco])
+      // Um pedido por vez pega o número, para a sequência não repetir nem pular.
+      await c.query('select 1 from loja for update')
       return (await c.query(
-        `insert into pedidos (cliente_id, cliente_nome, cliente_telefone, itens, entrega, endereco, pagamento, troco_para,
+        `insert into pedidos (numero, cliente_id, cliente_nome, cliente_telefone, itens, entrega, endereco, pagamento, troco_para,
            cupom, subtotal, frete, desconto, total, historico)
-         values ($1,$2,$3,$4::jsonb,$5,$6::jsonb,$7,$8,$9,$10,$11,$12,$13,$14::jsonb) returning *`,
+         values ((select coalesce(max(numero), 100) + 1 from pedidos), $1,$2,$3,$4::jsonb,$5,$6::jsonb,$7,$8,$9,$10,$11,$12,$13,$14::jsonb) returning *`,
         [clienteId, cliente.nome, cliente.telefone, JSON.stringify(p.itens), novo.entrega, endereco, novo.pagamento,
           novo.pagamento === 'dinheiro' ? (novo.trocoPara ?? null) : null, novo.codigoCupom ?? null,
           p.subtotal, p.frete, p.desconto, p.total, JSON.stringify([{ status: 'recebido', em: new Date().toISOString() }])])).rows[0]

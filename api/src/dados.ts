@@ -1,9 +1,9 @@
-import type { Cliente, ConfigLoja, Cupom, Pedido, Produto } from '../../comum/tipos.ts'
+import type { Cliente, ConfigLoja, Cupom, GrupoOpcoes, Pedido, Produto } from '../../comum/tipos.ts'
 import type { Consulta, Linha } from './banco.ts'
 
 const paraProduto = (l: Linha): Produto => ({
   id: l.id, nome: l.nome, descricao: l.descricao, categoria: l.categoria, preco: l.preco, disponivel: l.disponivel,
-  foto: l.foto ?? undefined, figura: l.figura ?? undefined, ingredientes: l.ingredientes ?? undefined,
+  foto: l.foto ?? undefined, figura: l.figura ?? undefined, ingredientes: l.ingredientes ?? undefined, grupos: l.grupos,
 })
 
 const paraCupom = (l: Linha): Cupom => ({
@@ -29,6 +29,9 @@ export async function lerLoja(c: Consulta): Promise<{ loja: ConfigLoja; aberta: 
 
 export const lerProdutos = async (c: Consulta) =>
   (await c.query('select * from produtos order by ordem')).rows.map(paraProduto)
+
+export const lerGrupos = async (c: Consulta) =>
+  (await c.query('select id, nome, minimo, maximo, opcoes from grupos order by ordem')).rows as GrupoOpcoes[]
 
 // A data sai como texto: convertida para Date, poderia mudar de dia conforme o fuso.
 const CUPOM = "select codigo, tipo, valor, minimo, so_primeiro_pedido, to_char(validade, 'YYYY-MM-DD') as validade, ativo from cupons"

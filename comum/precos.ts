@@ -1,15 +1,26 @@
 import { ADICIONAIS } from './cardapio.ts'
-import type { Cupom, FormaEntrega, ItemCarrinho, Produto, Totais } from './tipos.ts'
+import type { Cupom, FormaEntrega, GrupoOpcoes, ItemCarrinho, Produto, Totais } from './tipos.ts'
 import { reais } from './dinheiro.ts'
 
-export function precoUnitario(produto: Produto, adicionais: string[]): number {
-  return ADICIONAIS.filter((a) => adicionais.includes(a.id)).reduce((s, a) => s + a.preco, produto.preco)
+/** Grupos do produto com as opções que o cliente marcou em cada um. */
+export function escolhasDoItem(produto: Produto, escolhas: ItemCarrinho['escolhas'], grupos: GrupoOpcoes[]) {
+  return grupos
+    .filter((g) => produto.grupos?.includes(g.id))
+    .map((grupo) => ({ grupo, marcadas: grupo.opcoes.filter((o) => escolhas?.[grupo.id]?.includes(o.id)) }))
 }
 
-export function calcularSubtotal(itens: ItemCarrinho[], produtos: Produto[]): number {
+export function precoUnitario(produto: Produto, item: Pick<ItemCarrinho, 'adicionais' | 'escolhas'>, grupos: GrupoOpcoes[]): number {
+  const extras = [
+    ...ADICIONAIS.filter((a) => item.adicionais.includes(a.id)),
+    ...escolhasDoItem(produto, item.escolhas, grupos).flatMap((e) => e.marcadas),
+  ]
+  return extras.reduce((s, e) => s + e.preco, produto.preco)
+}
+
+export function calcularSubtotal(itens: ItemCarrinho[], produtos: Produto[], grupos: GrupoOpcoes[]): number {
   return itens.reduce((soma, item) => {
     const produto = produtos.find((p) => p.id === item.produtoId)
-    return produto ? soma + precoUnitario(produto, item.adicionais) * item.quantidade : soma
+    return produto ? soma + precoUnitario(produto, item, grupos) * item.quantidade : soma
   }, 0)
 }
 

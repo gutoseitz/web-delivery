@@ -1,10 +1,7 @@
 import { ClipboardList, LogOut, Store, TicketPercent, UtensilsCrossed } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, Navigate, NavLink, Outlet } from 'react-router'
 import { useLoja } from '../store/loja'
-import { DEMONSTRACAO } from '../config/modo'
 import { AvisoGeral } from './AvisoGeral'
-import { Aviso, Campo } from './Campo'
 import { Marca } from './Marca'
 
 const LINKS = [
@@ -14,46 +11,10 @@ const LINKS = [
   { para: '/painel/loja', nome: 'Loja', Icone: Store },
 ]
 
-function EntrarPainel() {
-  const entrarDono = useLoja((s) => s.entrarDono)
-  const [erro, setErro] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
-
-  async function entrar(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const dados = new FormData(e.currentTarget)
-    setErro(null)
-    setEnviando(true)
-    const r = await entrarDono(String(dados.get('email') ?? ''), String(dados.get('senha') ?? ''))
-    setEnviando(false)
-    if (!r.ok) setErro(r.erro)
-  }
-
-  return (
-    <main className="grid min-h-dvh place-items-center bg-tinta p-4">
-      <form onSubmit={entrar} className="grid w-full max-w-sm gap-4 rounded-3xl bg-white p-7">
-        <Marca />
-        <h1 className="mt-2 text-2xl font-bold">Painel da loja</h1>
-        {DEMONSTRACAO
-          ? <p className="text-tinta-suave">Nesta demonstração o painel abre sem senha e mostra só os pedidos feitos neste navegador.</p>
-          : (
-            <>
-              <Campo rotulo="E-mail" name="email" type="email" autoComplete="username" required />
-              <Campo rotulo="Senha" name="senha" type="password" autoComplete="current-password" required />
-            </>
-          )}
-        {erro && <Aviso>{erro}</Aviso>}
-        <button className="botao botao-primario w-full" disabled={enviando}>{DEMONSTRACAO ? 'Abrir painel' : 'Entrar'}</button>
-        <Link to="/" className="py-2 text-center font-semibold underline underline-offset-4">Voltar para a loja</Link>
-      </form>
-    </main>
-  )
-}
-
 export function PainelLayout() {
   const { donoLogado, sairDono, aberta, definirAberta } = useLoja()
 
-  if (!donoLogado) return <EntrarPainel />
+  if (!donoLogado) return <Navigate to="/entrar?como=dono" replace />
 
   return (
     <div className="min-h-dvh bg-fundo">

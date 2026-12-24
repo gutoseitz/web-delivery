@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { CUPONS, PRODUTOS } from '@comum/cardapio.ts'
+import { CUPONS, GRUPOS, PRODUTOS } from '@comum/cardapio.ts'
 import { LOJA_INICIAL } from '@comum/loja.ts'
 import { montarPedido } from '@comum/pedido.ts'
 import { recusaCupom } from '@comum/precos.ts'
@@ -36,6 +36,7 @@ export const criarLojaLocal = () => {
           loja: LOJA_INICIAL,
           aberta: true,
           produtos: PRODUTOS,
+          grupos: GRUPOS,
           cupons: CUPONS,
           pedidos: [],
           contas: [],
@@ -114,6 +115,16 @@ export const criarLojaLocal = () => {
           },
           mudarProduto: async (id, mudanca) => gravar((s) => ({ produtos: s.produtos.map((p) => (p.id === id ? { ...p, ...mudanca } : p)) })),
           excluirProduto: async (id) => gravar((s) => ({ produtos: s.produtos.filter((p) => p.id !== id) })),
+          async salvarGrupo(id, grupo) {
+            set((s) => ({
+              grupos: id ? s.grupos.map((g) => (g.id === id ? { ...grupo, id } : g)) : [...s.grupos, { ...grupo, id: crypto.randomUUID() }],
+            }))
+            return FEITO
+          },
+          excluirGrupo: async (id) => gravar((s) => ({
+            grupos: s.grupos.filter((g) => g.id !== id),
+            produtos: s.produtos.map((p) => ({ ...p, grupos: p.grupos?.filter((g) => g !== id) })),
+          })),
           async criarCupom(cupom) {
             if (get().cupons.some((c) => c.codigo === cupom.codigo)) return { ok: false, erro: 'Já existe um cupom com esse código.' }
             set((s) => ({ cupons: [{ ...cupom, ativo: true }, ...s.cupons] }))
@@ -124,21 +135,27 @@ export const criarLojaLocal = () => {
       },
       {
         name: CHAVE,
-        version: 3,
-        // Versões antigas: completa as fotos (v1) e o formato das contas (v2) sem perder o que foi gravado.
+        version: 4,
+        // Versões antigas: completa as fotos (v1), o formato das contas (v2) e as opções (v3) sem perder o que foi gravado.
         migrate: (gravado, versao) => {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const antigo = gravado as any
-          if (versao >= 3) return antigo
+          const comOpcoes = (e: typeof antigo) => ({
+            ...e,
+            grupos: GRUPOS,
+            produtos: e.produtos.map((p: { id: string }) => ({ ...p, grupos: PRODUTOS.find((x) => x.id === p.id)?.grupos ?? [] })),
+          })
+          if (versao >= 4) return antigo
+          if (versao === 3) return comOpcoes(antigo)
           const { clientes = [], clienteId, ...resto } = antigo
           const conta = clientes.find((c: Conta) => c.id === clienteId)
-          return {
+          return comOpcoes({
             ...resto,
             contas: clientes,
             cliente: conta ? publico(conta) : null,
             loja: { ...LOJA_INICIAL, ...antigo.loja },
             produtos: antigo.produtos.map((p: { id: string; foto?: string }) => ({ ...p, foto: p.foto ?? PRODUTOS.find((x) => x.id === p.id)?.foto })),
-          }
+          })
         },
       },
     ),

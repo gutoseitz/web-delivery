@@ -1,5 +1,5 @@
 import type {
-  Cliente, ConfigLoja, ConsultaCupom, Cupom, DadosProduto, NovoCliente, NovoPedido, Pedido, Produto, Resultado, StatusPedido,
+  Cliente, ConfigLoja, ConsultaCupom, Cupom, DadosProduto, GrupoOpcoes, NovoCliente, NovoPedido, Pedido, Produto, Resultado, StatusPedido,
 } from '@comum/tipos.ts'
 
 /**
@@ -15,6 +15,7 @@ export interface Loja {
   loja: ConfigLoja
   aberta: boolean
   produtos: Produto[]
+  grupos: GrupoOpcoes[]
   /** Só o dono recebe a lista. */
   cupons: Cupom[]
   /** Os do cliente logado e, com o painel aberto, os da loja. */
@@ -43,6 +44,9 @@ export interface Loja {
   editarProduto(id: string, dados: DadosProduto): Promise<Resultado>
   mudarProduto(id: string, mudanca: Partial<Pick<Produto, 'preco' | 'disponivel'>>): Promise<void>
   excluirProduto(id: string): Promise<void>
+  /** Sem id, cria um grupo novo. */
+  salvarGrupo(id: string | undefined, grupo: Omit<GrupoOpcoes, 'id'>): Promise<Resultado>
+  excluirGrupo(id: string): Promise<void>
   criarCupom(cupom: Omit<Cupom, 'ativo'>): Promise<Resultado>
   alternarCupom(codigo: string, ativo: boolean): Promise<void>
 }

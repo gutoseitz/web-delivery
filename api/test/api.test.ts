@@ -127,7 +127,7 @@ test('um cliente não vê nem cancela o pedido de outro', async () => {
 test('todo o painel exige o dono', async () => {
   const cliente = await novoCliente()
   const rotas = [['GET', ''], ['PUT', '/loja'], ['PUT', '/aberta'], ['POST', '/produtos'], ['PUT', '/produtos/fagulha'], ['PATCH', '/produtos/fagulha'],
-    ['DELETE', '/produtos/fagulha'], ['POST', '/cupons'], ['PATCH', '/cupons/QUERO10'], ['POST', '/pedidos/x/avancar'], ['POST', '/pedidos/x/cancelar']]
+    ['DELETE', '/produtos/fagulha'], ['POST', '/cupons'], ['PATCH', '/cupons/QUERO10'], ['POST', '/grupos'], ['PUT', '/grupos/ponto'], ['DELETE', '/grupos/ponto'], ['POST', '/pedidos/x/avancar'], ['POST', '/pedidos/x/cancelar']]
   for (const [m, c] of rotas) assert.equal((await cliente(m, `/painel${c}`, m === 'GET' ? undefined : {})).status, 401, `${m} ${c}`)
 })
 
@@ -165,6 +165,52 @@ test('dono cuida do cardápio, dos cupons e da loja', async () => {
   await chefe('PUT', '/painel/aberta', { aberta: false })
   assert.match((await cliente('POST', '/pedidos', pedido(2490))).corpo.erro, /fechada/)
   await chefe('PUT', '/painel/aberta', { aberta: true })
+})
+
+test('ponto obrigatório, limite de molhos e acompanhamento pago', async () => {
+  const [cliente, chefe] = [await novoCliente(), await dono()]
+  const pedir = (total: number, escolhas: object, produto = 'fogueira') => cliente('POST', '/pedidos', pedido(total, { itens: [item(produto, { escolhas })] }))
+  assert.match((await pedir(3490, {})).corpo.erro, /Falta escolher ponto da carne/)
+  assert.match((await pedir(3490, { ponto: ['mal', 'bem'] })).corpo.erro, /aceita até 1/)
+  assert.match((await pedir(3490, { ponto: ['ao-ponto', 'ao-ponto'] })).corpo.erro, /mudaram/)
+  assert.match((await pedir(2490, { ponto: ['mal'] }, 'fagulha')).corpo.erro, /mudaram/)
+  assert.match((await pedir(3490, { ponto: ['mal'], molhos: ['maionese', 'barbecue', 'pimenta'] })).corpo.erro, /aceita até 2/)
+  assert.equal((await pedir(3490, { ponto: ['mal'], acompanhamento: ['batata-p'] })).status, 422, 'não aceita sem cobrar o acompanhamento')
+  const ok = await pedir(3490 + 990, { ponto: ['ao-ponto'], molhos: ['barbecue'], acompanhamento: ['batata-p'] })
+  assert.equal(ok.status, 201)
+  assert.deepEqual(ok.corpo.itens[0].escolhas, [
+    { grupo: 'Ponto da carne', opcoes: ['Ao ponto'] }, { grupo: 'Molhos', opcoes: ['Barbecue'] }, { grupo: 'Acompanhamentos', opcoes: ['Batata pequena'] },
+  ])
+
+  const borda = { nome: 'Borda', minimo: 1, maximo: 1, opcoes: [{ id: 'a', nome: 'Catupiry', preco: 800 }] }
+  assert.equal((await chefe('POST', '/painel/grupos', { ...borda, minimo: 2 })).status, 400)
+  assert.equal((await chefe('POST', '/painel/grupos', borda)).status, 201)
+  const { id } = (await cliente('GET', '/loja')).corpo.grupos.at(-1)
+  const pizza = { nome: 'Pizza', descricao: 'Queijo', categoria: 'burgers', preco: 5000, grupos: [id] }
+  const { corpo: { id: pizzaId } } = await chefe('POST', '/painel/produtos', pizza)
+  assert.equal((await pedir(5800, { [id]: ['a'] }, pizzaId)).status, 201)
+  await chefe('DELETE', `/painel/grupos/${id}`)
+  assert.equal((await pedir(5000, {}, pizzaId)).status, 201)
+  await chefe('DELETE', `/painel/produtos/${pizzaId}`)
+})
+
+test('loja publicada antes das opções recebe os grupos na atualização', async () => {
+  const antiga = await abrirEmbutido()
+  await migrar(antiga)
+  // Volta ao estado anterior: sem a segunda migração, com preço já mudado pelo dono.
+  await antiga.executar("drop table grupos; alter table produtos drop column grupos; delete from migracoes where nome like '002%'; update produtos set preco = 9900 where id = 'fogueira'")
+  await migrar(antiga)
+  const { rows } = await antiga.query("select preco, grupos from produtos where id = 'fogueira'")
+  assert.deepEqual(rows[0], { preco: 9900, grupos: ['ponto', 'molhos', 'acompanhamento'] })
+  assert.equal((await antiga.query('select 1 from grupos')).rows.length, 3)
+  await antiga.fechar()
+})
+
+test('pedidos simultâneos recebem números seguidos', async () => {
+  const clientes = await Promise.all([novoCliente(), novoCliente(), novoCliente()])
+  const rs = await Promise.all(clientes.map((c) => c('POST', '/pedidos', pedido(2490))))
+  const numeros = rs.map((r) => r.corpo.numero).sort((a, b) => a - b)
+  assert.deepEqual(numeros, [numeros[0], numeros[0] + 1, numeros[0] + 2])
 })
 
 test('outro site não age em nome de quem está logado', async () => {

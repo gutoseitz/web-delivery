@@ -1,6 +1,6 @@
 # Web Delivery
 
-Demonstração: https://gutoseitz.github.io/web-delivery/ (painel do dono em [/painel](https://gutoseitz.github.io/web-delivery/painel))
+Demonstração: https://gutoseitz.github.io/web-delivery/ (acesso do dono pelo botão **Dono da loja**, ou em [/painel](https://gutoseitz.github.io/web-delivery/painel))
 
 Versão completa, com API e banco: https://web-delivery-mygi.onrender.com/ (o primeiro acesso pode levar cerca de um minuto, porque o servidor gratuito desliga sem uso)
 
@@ -59,7 +59,7 @@ Para vender de verdade, tire `VITE_LOJA_DE_TESTE` do `render.yaml`: é ela que m
 
 ## Adaptar para outra loja
 
-- Nome, textos, capa, frete, prazos, produtos e cupons: pelo painel.
+- Nome, textos, capa, frete, prazos, produtos, cupons e opções dos produtos (ponto da carne, molhos, acompanhamentos): pelo painel.
 - Categorias, adicionais e cardápio inicial: `comum/cardapio.ts` e `comum/loja.ts`.
 - Cores e fontes: bloco `@theme` de `web/src/index.css`.
 

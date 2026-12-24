@@ -21,6 +21,23 @@ export interface Adicional {
   camada: TipoCamada
 }
 
+export interface Opcao {
+  id: string
+  nome: string
+  /** Somado ao produto. Zero é grátis. */
+  preco: Centavos
+}
+
+/** Escolhas oferecidas dentro do produto: ponto da carne, molhos, acompanhamentos... */
+export interface GrupoOpcoes {
+  id: string
+  nome: string
+  /** Acima de zero, o cliente é obrigado a escolher. */
+  minimo: number
+  maximo: number
+  opcoes: Opcao[]
+}
+
 export interface Categoria {
   id: string
   nome: string
@@ -52,10 +69,12 @@ export interface Produto {
   figura?: FiguraSimples | 'burger'
   /** De baixo para cima. Só para produtos montados em camadas. */
   ingredientes?: Ingrediente[]
+  /** Ids dos grupos de opções. */
+  grupos?: string[]
 }
 
 /** O que o dono preenche ao criar ou editar um produto. */
-export type DadosProduto = Pick<Produto, 'nome' | 'descricao' | 'categoria' | 'preco' | 'foto'>
+export type DadosProduto = Pick<Produto, 'nome' | 'descricao' | 'categoria' | 'preco' | 'foto' | 'grupos'>
 
 export interface ItemCarrinho {
   id: string
@@ -63,6 +82,8 @@ export interface ItemCarrinho {
   quantidade: number
   semIngredientes: string[]
   adicionais: string[]
+  /** Opções marcadas, por grupo. */
+  escolhas?: Record<string, string[]>
   observacao: string
 }
 
@@ -73,6 +94,7 @@ export interface ItemPedido {
   precoUnitario: Centavos
   sem: string[]
   com: string[]
+  escolhas?: { grupo: string; opcoes: string[] }[]
   observacao: string
 }
 

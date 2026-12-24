@@ -24,6 +24,7 @@ export const esquemas = {
       quantidade: z.int().min(1).max(50),
       semIngredientes: z.array(z.string().max(60)).max(20),
       adicionais: z.array(z.string().max(60)).max(20),
+      escolhas: z.record(z.string().max(60), z.array(z.string().max(60)).max(20)).default({}),
       observacao: z.string().trim().max(140),
     })).min(1, 'Seu carrinho está vazio.').max(40),
     entrega,
@@ -41,8 +42,14 @@ export const esquemas = {
   aberta: z.object({ aberta: z.boolean() }),
   produto: z.object({
     nome: texto(60), descricao: texto(160), preco: centavos.min(1, 'O preço precisa ser maior que zero.'), foto: foto.optional(),
+    grupos: z.array(z.string().max(60)).max(20).default([]),
     categoria: z.string().refine((id) => CATEGORIAS.some((c) => c.id === id), 'Escolha uma categoria.'),
   }),
+  grupo: z.object({
+    nome: texto(40), minimo: z.int().min(0).max(20), maximo: z.int().min(1).max(20),
+    opcoes: z.array(z.object({ id: z.string().min(1).max(60), nome: texto(60), preco: centavos })).min(1, 'Escreva pelo menos uma opção.').max(30),
+  }).refine((g) => g.minimo <= g.maximo && g.minimo <= g.opcoes.length, 'O mínimo de escolhas não pode passar do máximo nem do número de opções.')
+    .refine((g) => new Set(g.opcoes.map((o) => o.id)).size === g.opcoes.length, 'Escolha nomes diferentes para as opções.'),
   mudancaProduto: z.object({ preco: centavos.min(1, 'O preço precisa ser maior que zero.'), disponivel: z.boolean() }).partial(),
   cupom: z.object({
     codigo, tipo: z.enum(['percentual', 'valor', 'frete']), valor: centavos, minimo: centavos,

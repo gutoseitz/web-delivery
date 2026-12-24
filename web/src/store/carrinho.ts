@@ -13,8 +13,11 @@ interface Carrinho {
   esvaziar(): void
 }
 
+const marcadas = (escolhas: ItemCarrinho['escolhas'] = {}) =>
+  Object.entries(escolhas).flatMap(([g, ids]) => ids.map((id) => `${g}:${id}`)).sort().join()
+
 const igual = (a: Omit<ItemCarrinho, 'id'>, b: Omit<ItemCarrinho, 'id'>) =>
-  a.produtoId === b.produtoId && a.observacao === b.observacao &&
+  a.produtoId === b.produtoId && marcadas(a.escolhas) === marcadas(b.escolhas) && a.observacao === b.observacao &&
   [...a.semIngredientes].sort().join() === [...b.semIngredientes].sort().join() &&
   [...a.adicionais].sort().join() === [...b.adicionais].sort().join()
 

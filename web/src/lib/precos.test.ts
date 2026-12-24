@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CUPONS, PRODUTOS } from '@comum/cardapio.ts'
+import { CUPONS, GRUPOS, PRODUTOS } from '@comum/cardapio.ts'
 import type { Cupom } from '@comum/tipos.ts'
 import { lerReais } from '@comum/dinheiro.ts'
 import { calcularSubtotal, calcularTotais, recusaCupom } from '@comum/precos.ts'
@@ -9,9 +9,9 @@ const cupom = (codigo: string) => CUPONS.find((c) => c.codigo === codigo)!
 const ctx = { subtotal: 8000, entrega: 'entrega' as const, pedidosAnteriores: 0, hoje: '2026-06-10' }
 
 describe('totais', () => {
-  it('soma adicionais e quantidade', () => {
-    const item = { id: '1', produtoId: 'fagulha', quantidade: 2, semIngredientes: ['picles'], adicionais: ['mais-bacon'], observacao: '' }
-    expect(calcularSubtotal([item], PRODUTOS)).toBe((2490 + 600) * 2)
+  it('soma adicionais, opções e quantidade', () => {
+    const item = { id: '1', produtoId: 'fagulha', quantidade: 2, semIngredientes: ['picles'], adicionais: ['mais-bacon'], escolhas: { molhos: ['barbecue'], acompanhamento: ['batata-p'] }, observacao: '' }
+    expect(calcularSubtotal([item], PRODUTOS, GRUPOS)).toBe((2490 + 600 + 990) * 2)
   })
   it('aplica percentual só sobre os itens', () => {
     expect(calcularTotais(8000, 790, 'entrega', cupom('QUERO10'))).toEqual({ subtotal: 8000, frete: 790, desconto: 800, total: 7990 })

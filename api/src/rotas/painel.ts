@@ -75,8 +75,8 @@ export function rotasPainel({ banco, sessoes, eventos, limiteEntrada }: Partes) 
   r.post('/produtos', async (req, res) => {
     const p = validar(esquemas.produto, req.body)
     const id = randomUUID()
-    await banco.query('insert into produtos (id, nome, descricao, categoria, preco, foto) values ($1,$2,$3,$4,$5,$6)',
-      [id, p.nome, p.descricao, p.categoria, p.preco, p.foto ?? null])
+    await banco.query('insert into produtos (id, nome, descricao, categoria, preco, foto, grupos) values ($1,$2,$3,$4,$5,$6,$7::jsonb)',
+      [id, p.nome, p.descricao, p.categoria, p.preco, p.foto ?? null, JSON.stringify(p.grupos)])
     eventos.lojaMudou()
     res.status(201).json({ id })
   })
@@ -88,8 +88,8 @@ export function rotasPainel({ banco, sessoes, eventos, limiteEntrada }: Partes) 
   r.put('/produtos/:id', async (req, res) => {
     const p = validar(esquemas.produto, req.body)
     conferir((await banco.query(
-      'update produtos set nome = $2, descricao = $3, categoria = $4, preco = $5, foto = $6 where id = $1 returning id',
-      [req.params.id, p.nome, p.descricao, p.categoria, p.preco, p.foto ?? null])).rows)
+      'update produtos set nome = $2, descricao = $3, categoria = $4, preco = $5, foto = $6, grupos = $7::jsonb where id = $1 returning id',
+      [req.params.id, p.nome, p.descricao, p.categoria, p.preco, p.foto ?? null, JSON.stringify(p.grupos)])).rows)
     eventos.lojaMudou()
     res.json(null)
   })
@@ -105,6 +105,32 @@ export function rotasPainel({ banco, sessoes, eventos, limiteEntrada }: Partes) 
 
   r.delete('/produtos/:id', async (req, res) => {
     conferir((await banco.query('delete from produtos where id = $1 returning id', [req.params.id])).rows)
+    eventos.lojaMudou()
+    res.json(null)
+  })
+
+  r.post('/grupos', async (req, res) => {
+    const g = validar(esquemas.grupo, req.body)
+    await banco.query('insert into grupos (id, nome, minimo, maximo, opcoes) values ($1,$2,$3,$4,$5::jsonb)',
+      [randomUUID(), g.nome, g.minimo, g.maximo, JSON.stringify(g.opcoes)])
+    eventos.lojaMudou()
+    res.status(201).json(null)
+  })
+
+  r.put('/grupos/:id', async (req, res) => {
+    const g = validar(esquemas.grupo, req.body)
+    const { rows } = await banco.query('update grupos set nome = $2, minimo = $3, maximo = $4, opcoes = $5::jsonb where id = $1 returning id',
+      [req.params.id, g.nome, g.minimo, g.maximo, JSON.stringify(g.opcoes)])
+    if (!rows[0]) throw new Recusa(404, 'Esse grupo de opções não existe mais.')
+    eventos.lojaMudou()
+    res.json(null)
+  })
+
+  r.delete('/grupos/:id', async (req, res) => {
+    await banco.transacao(async (c) => {
+      await c.query('delete from grupos where id = $1', [req.params.id])
+      await c.query('update produtos set grupos = grupos - $1::text', [req.params.id])
+    })
     eventos.lojaMudou()
     res.json(null)
   })

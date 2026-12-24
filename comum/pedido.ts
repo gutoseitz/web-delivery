@@ -1,12 +1,13 @@
 import { ADICIONAIS } from './cardapio.ts'
 import { reais } from './dinheiro.ts'
-import { calcularSubtotal, calcularTotais, precoUnitario, recusaCupom } from './precos.ts'
-import type { ConfigLoja, Cupom, ItemPedido, NovoPedido, Produto, Resultado, Totais } from './tipos.ts'
+import { calcularSubtotal, calcularTotais, escolhasDoItem, precoUnitario, recusaCupom } from './precos.ts'
+import type { ConfigLoja, Cupom, GrupoOpcoes, ItemPedido, NovoPedido, Produto, Resultado, Totais } from './tipos.ts'
 
 interface Contexto {
   loja: ConfigLoja
   aberta: boolean
   produtos: Produto[]
+  grupos: GrupoOpcoes[]
   cupom?: Cupom
   pedidosAnteriores: number
   hoje?: string
@@ -28,17 +29,27 @@ export function montarPedido(novo: NovoPedido, ctx: Contexto): Resultado<Totais 
     if (item.semIngredientes.some((id) => !removiveis.some((i) => i.id === id)) ||
         item.adicionais.some((id) => !montavel || !ADICIONAIS.some((a) => a.id === id)))
       return recusar(`As opções de ${produto.nome} mudaram. Remova do carrinho e monte de novo.`)
+    const escolhas = escolhasDoItem(produto, item.escolhas, ctx.grupos)
+    // Cada opção enviada precisa existir em um grupo deste produto; repetida ou desconhecida não passa.
+    const enviadas = Object.values(item.escolhas ?? {}).flat().length
+    if (enviadas !== escolhas.reduce((n, e) => n + e.marcadas.length, 0))
+      return recusar(`As opções de ${produto.nome} mudaram. Remova do carrinho e monte de novo.`)
+    for (const { grupo, marcadas } of escolhas) {
+      if (marcadas.length < grupo.minimo) return recusar(`Falta escolher ${grupo.nome.toLowerCase()} em ${produto.nome}. Remova do carrinho e monte de novo.`)
+      if (marcadas.length > grupo.maximo) return recusar(`${produto.nome} aceita até ${grupo.maximo} em ${grupo.nome.toLowerCase()}.`)
+    }
     itens.push({
       nome: produto.nome,
       quantidade: item.quantidade,
-      precoUnitario: precoUnitario(produto, item.adicionais),
+      precoUnitario: precoUnitario(produto, item, ctx.grupos),
       sem: removiveis.filter((i) => item.semIngredientes.includes(i.id)).map((i) => i.nome),
       com: ADICIONAIS.filter((a) => item.adicionais.includes(a.id)).map((a) => a.nome),
+      escolhas: escolhas.filter((e) => e.marcadas.length > 0).map((e) => ({ grupo: e.grupo.nome, opcoes: e.marcadas.map((o) => o.nome) })),
       observacao: item.observacao,
     })
   }
 
-  const subtotal = calcularSubtotal(novo.itens, ctx.produtos)
+  const subtotal = calcularSubtotal(novo.itens, ctx.produtos, ctx.grupos)
   if (novo.codigoCupom) {
     const recusa = recusaCupom(ctx.cupom, { subtotal, entrega: novo.entrega, pedidosAnteriores: ctx.pedidosAnteriores, hoje: ctx.hoje })
     if (recusa) return recusar(recusa)

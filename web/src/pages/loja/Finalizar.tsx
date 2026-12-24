@@ -21,7 +21,7 @@ function Opcao({ nome, valor, atual, aoMudar, titulo, detalhe }: {
 }
 
 export function Finalizar() {
-  const { cliente, loja, produtos, pedidos, consultarCupom, fazerPedido } = useLoja()
+  const { cliente, grupos, loja, produtos, pedidos, consultarCupom, fazerPedido } = useLoja()
   const { itens, cupom, definirCupom, esvaziar } = useCarrinho()
   const navegar = useNavigate()
   const [entrega, setEntrega] = useState<FormaEntrega>('entrega')
@@ -41,7 +41,7 @@ export function Finalizar() {
     )
   }
 
-  const subtotal = calcularSubtotal(itens, produtos)
+  const subtotal = calcularSubtotal(itens, produtos, grupos)
   const ctx = { subtotal, entrega, pedidosAnteriores: pedidosValidos(pedidos, cliente.id) }
   const recusa = cupom ? recusaCupom(cupom, ctx) : null
   const totais = calcularTotais(subtotal, loja.frete, entrega, recusa || !cupom ? undefined : cupom)
@@ -119,8 +119,8 @@ export function Finalizar() {
             return (
               <li key={item.id} className="flex justify-between gap-3">
                 <span className="min-w-0"><span className="font-semibold">{item.quantidade}× {produto.nome}</span>
-                  <span className="block text-sm break-words text-tinta-suave">{detalhesItem(item, produto)}</span></span>
-                <span className="tabular-nums">{reais(precoUnitario(produto, item.adicionais) * item.quantidade)}</span>
+                  <span className="block text-sm break-words text-tinta-suave">{detalhesItem(item, produto, grupos)}</span></span>
+                <span className="tabular-nums">{reais(precoUnitario(produto, item, grupos) * item.quantidade)}</span>
               </li>
             )
           })}

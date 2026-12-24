@@ -1,5 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises'
-import { CUPONS, PRODUTOS } from '../../comum/cardapio.ts'
+import { CUPONS, GRUPOS, PRODUTOS } from '../../comum/cardapio.ts'
 import { LOJA_INICIAL } from '../../comum/loja.ts'
 
 export type Linha = Record<string, any>
@@ -55,21 +55,32 @@ export async function migrar(banco: Banco) {
   await banco.transacao(async (c) => {
     await c.query('lock table migracoes')
     const feitas = new Set((await c.query('select nome from migracoes')).rows.map((l) => l.nome))
-    for (const nome of arquivos.filter((a) => !feitas.has(a))) {
+    const novas = arquivos.filter((a) => !feitas.has(a))
+    for (const nome of novas) {
       await banco.executar(await readFile(new URL(nome, pasta), 'utf8'), c)
       await c.query('insert into migracoes (nome) values ($1)', [nome])
     }
     // Loja nova começa com o cardápio de exemplo; depois disso, quem manda é o painel.
     const { rows } = await c.query('insert into loja (dados) values ($1::jsonb) on conflict do nothing returning id', [JSON.stringify(LOJA_INICIAL)])
-    if (rows.length === 0) return
-    for (const p of PRODUTOS) {
-      await c.query(
-        'insert into produtos (id, nome, descricao, categoria, preco, foto, figura, ingredientes) values ($1,$2,$3,$4,$5,$6,$7,$8::jsonb)',
-        [p.id, p.nome, p.descricao, p.categoria, p.preco, p.foto ?? null, p.figura ?? null, p.ingredientes ? JSON.stringify(p.ingredientes) : null])
-    }
-    for (const k of CUPONS) {
-      await c.query('insert into cupons (codigo, tipo, valor, minimo, so_primeiro_pedido) values ($1,$2,$3,$4,$5)',
-        [k.codigo, k.tipo, k.valor, k.minimo, k.soPrimeiroPedido])
+    if (rows.length > 0) await semear(c)
+    // Também completa a loja que já existia: os produtos de exemplo ganham as opções.
+    if (novas.includes('002_opcoes.sql')) {
+      for (const g of GRUPOS) {
+        await c.query('insert into grupos (id, nome, minimo, maximo, opcoes) values ($1,$2,$3,$4,$5::jsonb)', [g.id, g.nome, g.minimo, g.maximo, JSON.stringify(g.opcoes)])
+      }
+      for (const p of PRODUTOS) await c.query('update produtos set grupos = $2::jsonb where id = $1', [p.id, JSON.stringify(p.grupos)])
     }
   })
+}
+
+async function semear(c: Consulta) {
+  for (const p of PRODUTOS) {
+    await c.query(
+      'insert into produtos (id, nome, descricao, categoria, preco, foto, figura, ingredientes) values ($1,$2,$3,$4,$5,$6,$7,$8::jsonb)',
+      [p.id, p.nome, p.descricao, p.categoria, p.preco, p.foto ?? null, p.figura ?? null, p.ingredientes ? JSON.stringify(p.ingredientes) : null])
+  }
+  for (const k of CUPONS) {
+    await c.query('insert into cupons (codigo, tipo, valor, minimo, so_primeiro_pedido) values ($1,$2,$3,$4,$5)',
+      [k.codigo, k.tipo, k.valor, k.minimo, k.soPrimeiroPedido])
+  }
 }

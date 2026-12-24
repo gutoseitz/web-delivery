@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { LOJA_INICIAL } from '@comum/loja.ts'
-import type { Cliente, ConfigLoja, Cupom, Pedido, Produto, Resultado } from '@comum/tipos.ts'
+import type { Cliente, ConfigLoja, Cupom, GrupoOpcoes, Pedido, Produto, Resultado } from '@comum/tipos.ts'
 import type { Loja } from './contrato'
 
 type Resposta<T> = { ok: true; valor: T } | { ok: false; erro: string; status: number }
@@ -31,7 +31,7 @@ export const criarLojaRemota = () => {
     })
 
     async function lerLoja() {
-      const r = await pedir<{ loja: ConfigLoja; aberta: boolean; produtos: Produto[] }>('GET', '/loja')
+      const r = await pedir<{ loja: ConfigLoja; aberta: boolean; produtos: Produto[]; grupos: GrupoOpcoes[] }>('GET', '/loja')
       if (r.ok) set(r.valor)
       return r.ok
     }
@@ -99,6 +99,7 @@ export const criarLojaRemota = () => {
       loja: LOJA_INICIAL,
       aberta: true,
       produtos: [],
+      grupos: [],
       cupons: [],
       pedidos: [],
       cliente: null,
@@ -168,6 +169,8 @@ export const criarLojaRemota = () => {
       editarProduto: (id, dados) => noPainel('PUT', `/produtos/${id}`, dados, lerLoja),
       mudarProduto: (id, mudanca) => avisando(noPainel('PATCH', `/produtos/${id}`, mudanca, lerLoja)),
       excluirProduto: (id) => avisando(noPainel('DELETE', `/produtos/${id}`, undefined, lerLoja)),
+      salvarGrupo: (id, grupo) => noPainel(id ? 'PUT' : 'POST', id ? `/grupos/${id}` : '/grupos', grupo, lerLoja),
+      excluirGrupo: (id) => avisando(noPainel('DELETE', `/grupos/${id}`, undefined, lerLoja)),
       criarCupom: (cupom) => noPainel('POST', '/cupons', cupom, lerPainel),
       alternarCupom: (codigo, ativo) => avisando(noPainel('PATCH', `/cupons/${codigo}`, { ativo }, lerPainel)),
     }
