@@ -9,14 +9,14 @@ Sistema de pedidos online para qualquer estabelecimento. O cardápio de exemplo 
 Um sistema só, com módulos que cada loja liga ou desliga em Painel > Loja:
 
 - **Site (delivery):** cadastro, cardápio, personalização do produto, cupom, entrega ou retirada e acompanhamento do pedido.
-- **Consumo no local:** mesas, venda no balcão, conta com desconto e taxa de serviço, pagamento dividido, abertura e fechamento de caixa e relatório de vendas.
+- **Consumo no local:** mesas, venda no balcão, conta com desconto e taxa de serviço, pagamento dividido, histórico das contas fechadas, abertura e fechamento de caixa e relatório de vendas.
 
 Quem trabalha na loja entra em `/painel`, cada um com seu acesso:
 
 | | Garçom | Caixa | Dono |
 |---|---|---|---|
 | Lançar pedidos, trocar de mesa, servir | sim | sim | sim |
-| Mudar etapa dos pedidos, cancelar, receber, caixa | | sim | sim |
+| Mudar etapa dos pedidos, cancelar, receber, caixa, histórico de contas | | sim | sim |
 | Cardápio, cupons, vendas, equipe, mesas, loja | | | sim |
 
 A demonstração sem servidor tem só a parte de delivery.

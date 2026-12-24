@@ -1,12 +1,14 @@
 import { Router } from 'express'
 import { montarPedido } from '../../../comum/pedido.ts'
 import { calcularConta, dinheiroEsperado, subtotalComanda } from '../../../comum/salao.ts'
-import type { Caixa, Comanda, FormaPagamento, ItemPedido, Movimento, Pedido, Vendas } from '../../../comum/tipos.ts'
+import type { Caixa, Comanda, ContaFechada, FormaPagamento, HistoricoContas, ItemPedido, Movimento, Pedido, Vendas } from '../../../comum/tipos.ts'
 import type { Banco, Consulta, Linha } from '../banco.ts'
 import { lerGrupos, lerLoja, lerProdutos, paraPedido } from '../dados.ts'
 import type { Eventos } from '../eventos.ts'
 import { Recusa, so } from '../seguranca.ts'
 import { esquemas, validar, validarId } from '../validacao.ts'
+
+const LIMITE_HISTORICO = 300
 
 const iso = (d: Date | string) => new Date(d).toISOString()
 
@@ -14,15 +16,13 @@ const paraMovimento = (l: Linha): Movimento => ({
   id: l.id, tipo: l.tipo, forma: l.forma, valor: l.valor, descricao: l.descricao, por: l.por, em: iso(l.em),
 })
 
-/** Com `id`, a conta pedida; sem, todas as abertas. */
-async function lerComandas(c: Consulta, id?: string): Promise<Comanda[]> {
-  const abertas = (await c.query(
-    "select * from comandas where status = 'aberta' and ($1::uuid is null or id = $1) order by aberta_em", [id ?? null])).rows
-  if (abertas.length === 0) return []
-  const ids = abertas.map((l) => l.id)
+/** Completa as linhas de `comandas` com pedidos, pagamentos e valores. */
+async function montarComandas(c: Consulta, linhas: Linha[]): Promise<Comanda[]> {
+  if (linhas.length === 0) return []
+  const ids = linhas.map((l) => l.id)
   const pedidos = (await c.query('select * from pedidos where comanda_id = any($1::uuid[]) order by numero', [ids])).rows.map(paraPedido)
   const pagamentos = (await c.query('select * from movimentos where comanda_id = any($1::uuid[]) order by em', [ids])).rows
-  return abertas.map((l) => {
+  return linhas.map((l) => {
     const daConta = pedidos.filter((p) => p.comandaId === l.id)
     const pagos = pagamentos.filter((m) => m.comanda_id === l.id).map(paraMovimento)
     const subtotal = subtotalComanda(daConta)
@@ -34,6 +34,10 @@ async function lerComandas(c: Consulta, id?: string): Promise<Comanda[]> {
     }
   })
 }
+
+/** Com `id`, a conta pedida; sem, todas as abertas. */
+const lerComandas = async (c: Consulta, id?: string) => montarComandas(c, (await c.query(
+  "select * from comandas where status = 'aberta' and ($1::uuid is null or id = $1) order by aberta_em", [id ?? null])).rows)
 
 /** Trava a conta até o fim da transação: dois celulares não pagam nem lançam por cima um do outro. */
 async function travarComanda(c: Consulta, id: string): Promise<Comanda> {
@@ -103,6 +107,21 @@ export function rotasSalao({ banco, eventos, fuso }: { banco: Banco; eventos: Ev
       banco.query('select 1 from caixas where fechado_em is null'),
     ])
     res.json({ mesas: mesas.rows, comandas, caixaAberto: caixa.rows.length > 0 })
+  })
+
+  r.get('/salao/historico', recebe, async (req, res) => {
+    const { de, ate } = validar(esquemas.periodo, req.query)
+    const { rows } = await banco.query(
+      `select * from comandas where status <> 'aberta' and (fechada_em at time zone $3)::date between $1::date and $2::date
+       order by fechada_em desc limit $4`, [de, ate, fuso, LIMITE_HISTORICO + 1])
+    const linhas = rows.slice(0, LIMITE_HISTORICO)
+    const contas = (await montarComandas(banco, linhas)).map((conta, i): ContaFechada => {
+      const l = linhas[i]
+      // Vale o que foi gravado no fechamento, mesmo que a regra de cálculo mude depois.
+      return { ...conta, tipo: l.tipo, situacao: l.status, fechadaEm: iso(l.fechada_em), taxa: l.taxa, total: l.total, restante: 0 }
+    })
+    const historico: HistoricoContas = { contas, incompleto: rows.length > LIMITE_HISTORICO }
+    res.json(historico)
   })
 
   r.post('/salao/lancar', async (req, res) => {

@@ -215,6 +215,16 @@ export interface Comanda {
   restante: Centavos
 }
 
+/** Conta encerrada, com os valores do fechamento. 'cancelada' é a que ficou sem nenhum item. */
+export interface ContaFechada extends Comanda {
+  tipo: 'mesa' | 'balcao'
+  situacao: 'fechada' | 'cancelada'
+  fechadaEm: string
+}
+
+/** `incompleto` avisa que o período tem mais contas do que cabe em uma resposta. */
+export interface HistoricoContas { contas: ContaFechada[]; incompleto: boolean }
+
 export interface Salao { mesas: Mesa[]; comandas: Comanda[]; caixaAberto: boolean }
 
 export type Destino = { comandaId: string } | { mesaId: string } | { balcao: string }

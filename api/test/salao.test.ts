@@ -64,7 +64,7 @@ after(async () => { encerrar(); await banco.fechar() })
 test('cada papel só faz o que lhe cabe', async () => {
   const soDono = [['POST', '/painel/produtos'], ['PUT', '/painel/loja'], ['POST', '/painel/cupons'], ['GET', '/painel/equipe'], ['POST', '/painel/equipe'],
     ['GET', '/painel/vendas?de=2026-01-01&ate=2026-01-02'], ['POST', '/painel/salao/mesas'], ['POST', '/painel/grupos']]
-  const soCaixa = [['GET', '/painel/caixa'], ['POST', '/painel/caixa/abrir'], ['POST', '/painel/caixa/fechar'], ['POST', '/painel/caixa/movimentos'],
+  const soCaixa = [['GET', '/painel/caixa'], ['GET', '/painel/salao/historico?de=2026-01-01&ate=2026-01-02'], ['POST', '/painel/caixa/abrir'], ['POST', '/painel/caixa/fechar'], ['POST', '/painel/caixa/movimentos'],
     ['PUT', '/painel/aberta'], ['POST', '/painel/pedidos/x/cancelar'], ['POST', '/painel/salao/comandas/x/pagamentos'], ['PATCH', '/painel/salao/comandas/x'], ['POST', '/painel/salao/pedidos/x/itens/0/cancelar']]
   const chamar = (nav: Nav, [m, c]: string[]) => nav(m, c, m === 'GET' ? undefined : {})
   for (const r of soDono) assert.equal((await chamar(caixa, r)).status, 403, `caixa ${r}`)
@@ -162,6 +162,28 @@ test('garçom não vê pedidos do site, e o site concluído entra no caixa e nas
   assert.deepEqual(v.canais.map((c: { canal: string; total: number }) => [c.canal, c.total]), [['delivery', 2490], ['mesa', 4664], ['balcao', 0]])
   assert.deepEqual(v.formas, { pix: 2332, cartao: 0, dinheiro: 2332 + 2490 })
   assert.equal(v.total, 7154)
+})
+
+test('histórico guarda as contas encerradas com itens, valores e pagamentos', async () => {
+  const buscar = async (nav: Nav, de = '2020-01-01', ate = '2099-01-01') => (await nav('GET', `/painel/salao/historico?de=${de}&ate=${ate}`)).corpo
+  const { contas, incompleto } = await buscar(caixa)
+  assert.equal(incompleto, false)
+  assert.ok(contas.every((c: { fechadaEm: string }, i: number) => i === 0 || contas[i - 1].fechadaEm >= c.fechadaEm), 'mais recente primeiro')
+
+  const paga = contas.find((c: { total: number }) => c.total === 4664)
+  assert.deepEqual([paga.nome, paga.tipo, paga.situacao, paga.abertaPor, paga.taxa, paga.pago, paga.restante], ['Mesa 1', 'mesa', 'fechada', 'Gil', 424, 4664, 0])
+  assert.deepEqual(paga.pagamentos.map((m: { forma: string; valor: number; por: string }) => [m.forma, m.valor, m.por]), [['pix', 2332, 'Carla'], ['dinheiro', 2332, 'Carla']])
+  assert.deepEqual(paga.pedidos.flatMap((p: { itens: { nome: string }[] }) => p.itens.map((i) => i.nome)), ['Fogueira', 'Refrigerante lata'])
+
+  const vazia = contas.find((c: { situacao: string }) => c.situacao === 'cancelada')
+  assert.deepEqual([vazia.nome, vazia.total], ['Mesa 4', 0])
+  const cortesia = contas.find((c: { nome: string }) => c.nome === 'Aniversário')
+  assert.deepEqual([cortesia.tipo, cortesia.situacao, cortesia.desconto, cortesia.total], ['balcao', 'fechada', 750, 0])
+
+  const abertas = (await dono('GET', '/painel/salao')).corpo.comandas.map((c: Comanda) => c.id)
+  assert.ok(contas.every((c: Comanda) => !abertas.includes(c.id)), 'conta aberta não aparece')
+  assert.deepEqual((await buscar(dono, '2020-01-01', '2020-01-02')).contas, [])
+  assert.equal((await dono('GET', '/painel/salao/historico?de=2026-02-01&ate=2026-01-01')).status, 400)
 })
 
 test('módulos desligados e pessoa desativada', async () => {

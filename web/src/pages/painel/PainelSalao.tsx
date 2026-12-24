@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from 'lucide-react'
+import { History, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { reais } from '@comum/dinheiro.ts'
@@ -49,7 +49,10 @@ export function PainelSalao() {
       )}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Mesas <span className="text-base font-normal text-tinta-suave">{ocupadas} de {salao.mesas.length} ocupadas</span></h1>
-        {papel === 'dono' && <button className="botao botao-contorno" onClick={() => { setEditando(!editando); setErro(null) }}>{editando ? 'Pronto' : 'Editar mesas'}</button>}
+        <div className="flex flex-wrap gap-2">
+          {papel !== 'garcom' && <Link to="/painel/salao/historico" className="botao botao-contorno"><History size={18} />Histórico</Link>}
+          {papel === 'dono' && <button className="botao botao-contorno" onClick={() => { setEditando(!editando); setErro(null) }}>{editando ? 'Pronto' : 'Editar mesas'}</button>}
+        </div>
       </div>
       {editando && (
         <form onSubmit={nova} className="mb-5 grid gap-3 rounded-2xl bg-white p-4 sm:max-w-md">

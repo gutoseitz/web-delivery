@@ -13,6 +13,7 @@ import { PainelLoja } from './pages/painel/PainelLoja'
 import { PainelCaixa } from './pages/painel/PainelCaixa'
 import { PainelConta } from './pages/painel/PainelConta'
 import { PainelEquipe } from './pages/painel/PainelEquipe'
+import { PainelHistorico } from './pages/painel/PainelHistorico'
 import { PainelSalao } from './pages/painel/PainelSalao'
 import { PainelVendas } from './pages/painel/PainelVendas'
 import { PainelPedidos } from './pages/painel/PainelPedidos'
@@ -51,6 +52,7 @@ const rotas = createBrowserRouter([
       { path: 'loja', element: <PainelLoja /> },
       { path: 'salao', element: <PainelSalao /> },
       { path: 'salao/mesa/:mesaId', element: <PainelConta /> },
+      { path: 'salao/historico', element: <PainelHistorico /> },
       { path: 'salao/balcao', element: <PainelConta /> },
       { path: 'salao/conta/:comandaId', element: <PainelConta /> },
       { path: 'caixa', element: <PainelCaixa /> },

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { Caixa, Destino, Funcionario, ItemCarrinho, Papel, Resultado, Salao, Vendas } from '@comum/tipos.ts'
+import type { Caixa, Destino, Funcionario, HistoricoContas, ItemCarrinho, Papel, Resultado, Salao, Vendas } from '@comum/tipos.ts'
 import { pedir, simplificar } from '../lib/api'
 import { useLoja } from './loja'
 
@@ -65,6 +65,7 @@ export const movimentarCaixa = (tipo: string, valor: number, descricao: string) 
 export const fecharCaixa = (contado: number) => agir('POST', '/caixa/fechar', { contado })
 
 export const lerVendas = (de: string, ate: string) => pedir<Vendas>('GET', `/painel/vendas?${new URLSearchParams({ de, ate })}`)
+export const lerHistorico = (de: string, ate: string) => pedir<HistoricoContas>('GET', `/painel/salao/historico?${new URLSearchParams({ de, ate })}`)
 export const lerEquipe = () => pedir<Funcionario[]>('GET', '/painel/equipe')
 export const criarFuncionario = (f: { nome: string; email: string; senha: string; papel: Exclude<Papel, 'dono'> }) => pedir('POST', '/painel/equipe', f)
 export const mudarFuncionario = (id: string, mudanca: { ativo?: boolean; senha?: string }) => pedir('PATCH', `/painel/equipe/${id}`, mudanca)
