@@ -1,5 +1,5 @@
 import type {
-  Cliente, ConfigLoja, ConsultaCupom, Cupom, DadosProduto, GrupoOpcoes, NovoCliente, NovoPedido, Pedido, Produto, Resultado, StatusPedido,
+  Cliente, ConfigLoja, ConsultaCupom, Cupom, DadosProduto, Equipe, GrupoOpcoes, NovoCliente, NovoPedido, Pedido, Produto, Resultado, StatusPedido,
 } from '@comum/tipos.ts'
 
 /**
@@ -21,9 +21,12 @@ export interface Loja {
   /** Os do cliente logado e, com o painel aberto, os da loja. */
   pedidos: Pedido[]
   cliente: Cliente | null
-  donoLogado: boolean
+  /** Quem está no painel: dono, caixa ou garçom. */
+  equipe: Equipe | null
 
   carregar(): Promise<void>
+  /** Busca de novo o cardápio, que pode ter mudado. */
+  carregarCardapio(): Promise<void>
   fecharAviso(): void
 
   cadastrar(d: NovoCliente): Promise<Resultado>

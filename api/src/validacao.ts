@@ -9,6 +9,19 @@ const codigo = z.string().trim().toUpperCase().regex(/^[A-Z0-9]{3,15}$/, 'O cód
 const entrega = z.enum(['entrega', 'retirada'])
 const foto = z.url({ protocol: /^https$/, error: 'O endereço da foto precisa começar com https://.' }).max(500)
 
+const itensPedido = z.array(z.object({
+  id: z.string().max(60),
+  produtoId: z.string().max(60),
+  quantidade: z.int().min(1).max(50),
+  semIngredientes: z.array(z.string().max(60)).max(20),
+  adicionais: z.array(z.string().max(60)).max(20),
+  escolhas: z.record(z.string().max(60), z.array(z.string().max(60)).max(20)).default({}),
+  observacao: z.string().trim().max(140),
+})).min(1, 'Seu carrinho está vazio.').max(40)
+const senhaEquipe = z.string().min(8, 'A senha precisa ter pelo menos 8 caracteres.').max(200)
+const forma = z.enum(['pix', 'cartao', 'dinheiro'])
+const positivo = centavos.min(1, 'O valor precisa ser maior que zero.')
+
 export const esquemas = {
   cadastro: z.object({
     nome: texto(80), email,
@@ -18,15 +31,7 @@ export const esquemas = {
   entrar: z.object({ email: z.string().trim().toLowerCase().max(200), senha: z.string().max(200) }),
   consultaCupom: z.object({ codigo: z.string().trim().toUpperCase().max(30), subtotal: centavos, entrega }),
   pedido: z.object({
-    itens: z.array(z.object({
-      id: z.string().max(60),
-      produtoId: z.string().max(60),
-      quantidade: z.int().min(1).max(50),
-      semIngredientes: z.array(z.string().max(60)).max(20),
-      adicionais: z.array(z.string().max(60)).max(20),
-      escolhas: z.record(z.string().max(60), z.array(z.string().max(60)).max(20)).default({}),
-      observacao: z.string().trim().max(140),
-    })).min(1, 'Seu carrinho está vazio.').max(40),
+    itens: itensPedido,
     entrega,
     endereco: z.object({ rua: texto(120), numero: texto(20), bairro: texto(80), complemento: z.string().trim().max(80) }).optional(),
     pagamento: z.enum(['pix', 'cartao', 'dinheiro']),
@@ -38,6 +43,7 @@ export const esquemas = {
   loja: z.object({
     nome: texto(40), chamada: texto(60), apresentacao: texto(160), fotoCapa: foto,
     frete: centavos, tempoEntrega: texto(20), tempoRetirada: texto(20),
+    modulos: z.object({ delivery: z.boolean(), salao: z.boolean() }), taxaServico: z.int().min(0).max(30),
   }),
   aberta: z.object({ aberta: z.boolean() }),
   produto: z.object({
@@ -57,6 +63,20 @@ export const esquemas = {
   }).refine((c) => c.tipo !== 'percentual' || (c.valor >= 1 && c.valor <= 100), 'O percentual vai de 1 a 100.')
     .refine((c) => c.tipo !== 'valor' || c.valor > 0, 'O desconto precisa ser maior que zero.'),
   ativo: z.object({ ativo: z.boolean() }),
+  funcionario: z.object({ nome: texto(80), email, senha: senhaEquipe, papel: z.enum(['caixa', 'garcom']) }),
+  mudancaFuncionario: z.object({ ativo: z.boolean(), senha: senhaEquipe }).partial(),
+  mesa: z.object({ nome: texto(30) }),
+  lancamento: z.object({
+    destino: z.union([z.strictObject({ comandaId: z.uuid() }), z.strictObject({ mesaId: z.uuid() }), z.strictObject({ balcao: z.string().trim().max(40) })]),
+    itens: itensPedido, totalEsperado: centavos,
+  }),
+  ajusteConta: z.object({ desconto: centavos, taxaPercentual: z.int().min(0).max(30) }).partial(),
+  mover: z.object({ mesaId: z.uuid() }),
+  pagamento: z.object({ forma, valor: positivo }),
+  abrirCaixa: z.object({ fundo: centavos }),
+  movimento: z.object({ tipo: z.enum(['sangria', 'suprimento']), valor: positivo, descricao: texto(80) }),
+  fecharCaixa: z.object({ contado: centavos }),
+  periodo: z.object({ de: z.iso.date(), ate: z.iso.date() }).refine((p) => p.de <= p.ate, 'A data inicial precisa vir antes da final.'),
 }
 
 export function validar<T extends z.ZodType>(esquema: T, corpo: unknown): z.infer<T> {

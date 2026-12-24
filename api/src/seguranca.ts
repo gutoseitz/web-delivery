@@ -1,6 +1,7 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
-import type { CookieOptions, Request, Response } from 'express'
+import type { CookieOptions, Request, RequestHandler, Response } from 'express'
+import type { Papel } from '../../comum/tipos.ts'
 import type { Banco, Consulta, Linha } from './banco.ts'
 
 export class Recusa extends Error {
@@ -26,9 +27,10 @@ export async function senhaConfere(senha: string, hash: string = FALSO): Promise
   return timingSafeEqual(await derivar(senha, sal, 32), certo)
 }
 
-export type Papel = 'cliente' | 'dono'
-const COOKIE: Record<Papel, string> = { cliente: 'wd_cliente', dono: 'wd_dono' }
-const DIAS: Record<Papel, number> = { cliente: 30, dono: 7 }
+/** Duas sessões independentes: a do cliente na loja e a de quem trabalha no painel. */
+export type Acesso = 'cliente' | 'equipe'
+const COOKIE: Record<Acesso, string> = { cliente: 'wd_cliente', equipe: 'wd_dono' }
+const DIAS: Record<Acesso, number> = { cliente: 30, equipe: 7 }
 const resumo = (token: string) => createHash('sha256').update(token).digest('hex')
 
 function lerCookie(req: Request, nome: string): string | undefined {
@@ -41,28 +43,28 @@ function lerCookie(req: Request, nome: string): string | undefined {
 export function criarSessoes(banco: Banco, producao: boolean) {
   const opcoes: CookieOptions = { httpOnly: true, sameSite: 'lax', secure: producao, path: '/api' }
   return {
-    async abrir(res: Response, papel: Papel, usuarioId: string, c: Consulta = banco) {
+    async abrir(res: Response, papel: Acesso, usuarioId: string, c: Consulta = banco) {
       const token = randomBytes(32).toString('base64url')
       const expira = new Date(Date.now() + DIAS[papel] * 86_400_000)
       await c.query('delete from sessoes where expira_em < now()')
       await c.query('insert into sessoes values ($1, $2, $3)', [resumo(token), usuarioId, expira.toISOString()])
       res.cookie(COOKIE[papel], token, { ...opcoes, expires: expira })
     },
-    async fechar(req: Request, res: Response, papel: Papel) {
+    async fechar(req: Request, res: Response, papel: Acesso) {
       const token = lerCookie(req, COOKIE[papel])
       if (token) await banco.query('delete from sessoes where token_hash = $1', [resumo(token)])
       res.clearCookie(COOKIE[papel], opcoes)
     },
-    async usuario(req: Request, papel: Papel): Promise<Linha | undefined> {
+    async usuario(req: Request, papel: Acesso): Promise<Linha | undefined> {
       const token = lerCookie(req, COOKIE[papel])
       if (!token) return undefined
       return (await banco.query(
-        'select u.* from sessoes s join usuarios u on u.id = s.usuario_id where s.token_hash = $1 and s.expira_em > now() and u.papel = $2',
-        [resumo(token), papel])).rows[0]
+        'select u.* from sessoes s join usuarios u on u.id = s.usuario_id where s.token_hash = $1 and s.expira_em > now() and u.ativo and (u.papel = \'cliente\') = $2',
+        [resumo(token), papel === 'cliente'])).rows[0]
     },
-    async exigir(req: Request, papel: Papel): Promise<Linha> {
+    async exigir(req: Request, papel: Acesso): Promise<Linha> {
       const usuario = await this.usuario(req, papel)
-      if (!usuario) throw new Recusa(401, papel === 'dono' ? 'Entre no painel para continuar.' : 'Entre na sua conta para continuar.')
+      if (!usuario) throw new Recusa(401, papel === 'equipe' ? 'Entre no painel para continuar.' : 'Entre na sua conta para continuar.')
       return usuario
     },
   }
@@ -82,4 +84,10 @@ export async function definirDono(banco: Banco, email: string, senha: string) {
       [email.trim().toLowerCase(), hash])
     await c.query('delete from sessoes where usuario_id = $1', [rows[0].id])
   })
+}
+
+/** Libera a rota só para estes papéis da equipe. */
+export const so = (...papeis: Papel[]): RequestHandler => (_req, res, next) => {
+  if (!papeis.includes(res.locals.equipe.papel)) throw new Recusa(403, 'Seu acesso não permite fazer isso.')
+  next()
 }

@@ -18,8 +18,8 @@ export function rotasCliente({ banco, sessoes, eventos, fuso, limiteEntrada, lim
   })
 
   r.get('/sessao', async (req, res) => {
-    const [cliente, dono] = await Promise.all([sessoes.usuario(req, 'cliente'), sessoes.usuario(req, 'dono')])
-    res.json({ cliente: cliente ? paraCliente(cliente) : null, dono: !!dono })
+    const [cliente, dono] = await Promise.all([sessoes.usuario(req, 'cliente'), sessoes.usuario(req, 'equipe')])
+    res.json({ cliente: cliente ? paraCliente(cliente) : null, equipe: dono ? { nome: dono.nome, papel: dono.papel } : null })
   })
 
   r.post('/cadastro', limiteEntrada, async (req, res) => {
@@ -108,9 +108,9 @@ export function rotasCliente({ banco, sessoes, eventos, fuso, limiteEntrada, lim
   })
 
   r.get('/eventos', async (req, res) => {
-    const [cliente, dono] = await Promise.all([sessoes.usuario(req, 'cliente'), sessoes.usuario(req, 'dono')])
+    const [cliente, dono] = await Promise.all([sessoes.usuario(req, 'cliente'), sessoes.usuario(req, 'equipe')])
     if (!cliente && !dono) throw new Recusa(401, 'Entre na sua conta para continuar.')
-    eventos.ouvir({ res, clienteId: cliente?.id, dono: !!dono })
+    eventos.ouvir({ res, clienteId: cliente?.id, equipe: !!dono })
   })
 
   return r

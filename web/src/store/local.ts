@@ -41,9 +41,10 @@ export const criarLojaLocal = () => {
           pedidos: [],
           contas: [],
           cliente: null,
-          donoLogado: false,
+          equipe: null,
 
           carregar: async () => {},
+          carregarCardapio: async () => {},
           fecharAviso: () => set({ aviso: null }),
 
           async cadastrar({ nome, email, telefone, senha }) {
@@ -65,8 +66,8 @@ export const criarLojaLocal = () => {
             return FEITO
           },
           sair: async () => gravar({ cliente: null }),
-          async entrarDono() { set({ donoLogado: true }); return FEITO },
-          sairDono: async () => gravar({ donoLogado: false }),
+          async entrarDono() { set({ equipe: { nome: 'Dono', papel: 'dono' } }); return FEITO },
+          sairDono: async () => gravar({ equipe: null }),
 
           async consultarCupom({ codigo, subtotal, entrega }) {
             const cupom = get().cupons.find((c) => c.codigo === codigo)
@@ -135,27 +136,32 @@ export const criarLojaLocal = () => {
       },
       {
         name: CHAVE,
-        version: 4,
+        version: 5,
         // Versões antigas: completa as fotos (v1), o formato das contas (v2) e as opções (v3) sem perder o que foi gravado.
         migrate: (gravado, versao) => {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const antigo = gravado as any
+          // Até a v4 o painel guardava só se o dono tinha entrado; agora guarda quem entrou.
+          const comEquipe = ({ donoLogado, ...e }: typeof antigo) => ({
+            ...e, loja: { ...LOJA_INICIAL, ...e.loja }, equipe: donoLogado ? { nome: 'Dono', papel: 'dono' } : null,
+          })
           const comOpcoes = (e: typeof antigo) => ({
             ...e,
             grupos: GRUPOS,
             produtos: e.produtos.map((p: { id: string }) => ({ ...p, grupos: PRODUTOS.find((x) => x.id === p.id)?.grupos ?? [] })),
           })
-          if (versao >= 4) return antigo
-          if (versao === 3) return comOpcoes(antigo)
+          if (versao >= 5) return antigo
+          if (versao === 4) return comEquipe(antigo)
+          if (versao === 3) return comEquipe(comOpcoes(antigo))
           const { clientes = [], clienteId, ...resto } = antigo
           const conta = clientes.find((c: Conta) => c.id === clienteId)
-          return comOpcoes({
+          return comEquipe(comOpcoes({
             ...resto,
             contas: clientes,
             cliente: conta ? publico(conta) : null,
             loja: { ...LOJA_INICIAL, ...antigo.loja },
             produtos: antigo.produtos.map((p: { id: string; foto?: string }) => ({ ...p, foto: p.foto ?? PRODUTOS.find((x) => x.id === p.id)?.foto })),
-          })
+          }))
         },
       },
     ),

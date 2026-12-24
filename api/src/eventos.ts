@@ -1,7 +1,7 @@
 import type { Response } from 'express'
 
-export type Assunto = 'pedidos' | 'loja'
-interface Ouvinte { res: Response; clienteId?: string; dono: boolean }
+export type Assunto = 'pedidos' | 'loja' | 'salao'
+interface Ouvinte { res: Response; clienteId?: string; equipe: boolean }
 
 /** Avisa as telas abertas que algo mudou; elas buscam os dados de novo. Vale para uma instância da API. */
 export function criarEventos() {
@@ -16,7 +16,8 @@ export function criarEventos() {
       ouvintes.add(o)
       o.res.on('close', () => ouvintes.delete(o))
     },
-    pedidoMudou: (clienteId: string) => ouvintes.forEach((o) => { if (o.dono || o.clienteId === clienteId) enviar(o, 'pedidos') }),
+    pedidoMudou: (clienteId?: string) => ouvintes.forEach((o) => { if (o.equipe || (clienteId && o.clienteId === clienteId)) enviar(o, 'pedidos') }),
+    salaoMudou: () => ouvintes.forEach((o) => { if (o.equipe) enviar(o, 'salao') }),
     lojaMudou: () => ouvintes.forEach((o) => enviar(o, 'loja')),
     encerrar() {
       clearInterval(pulso)

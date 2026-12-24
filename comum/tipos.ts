@@ -54,6 +54,10 @@ export interface ConfigLoja {
   frete: Centavos
   tempoEntrega: string
   tempoRetirada: string
+  /** Partes do sistema que esta loja usa. */
+  modulos: { delivery: boolean; salao: boolean }
+  /** Percentual sugerido nas contas de mesa. O cliente pode recusar. */
+  taxaServico: number
 }
 
 export interface Produto {
@@ -95,6 +99,8 @@ export interface ItemPedido {
   sem: string[]
   com: string[]
   escolhas?: { grupo: string; opcoes: string[] }[]
+  /** Item tirado da conta pelo caixa. Continua no registro, sem ser cobrado. */
+  cancelado?: boolean
   observacao: string
 }
 
@@ -128,7 +134,8 @@ export interface Cupom {
 }
 
 export type StatusPedido = 'recebido' | 'producao' | 'saiu' | 'concluido' | 'cancelado'
-export type FormaEntrega = 'entrega' | 'retirada'
+/** 'local' é o consumo na mesa ou no balcão. */
+export type FormaEntrega = 'entrega' | 'retirada' | 'local'
 export type FormaPagamento = 'pix' | 'cartao' | 'dinheiro'
 
 export interface Totais {
@@ -141,15 +148,18 @@ export interface Totais {
 export interface Pedido extends Totais {
   id: string
   numero: number
-  clienteId: string
+  /** Só nos pedidos feitos pelo site. */
+  clienteId?: string
   clienteNome: string
   clienteTelefone: string
   itens: ItemPedido[]
   entrega: FormaEntrega
   endereco?: Endereco
-  pagamento: FormaPagamento
+  /** No consumo local o pagamento fica na conta. */
+  pagamento?: FormaPagamento
   trocoPara?: Centavos
   cupom?: string
+  comandaId?: string
   status: StatusPedido
   historico: { status: StatusPedido; em: string }[]
 }
@@ -170,3 +180,63 @@ export interface NovoCliente { nome: string; email: string; telefone: string; se
 export interface ConsultaCupom { codigo: string; subtotal: Centavos; entrega: FormaEntrega }
 
 export type Resultado<T = undefined> = { ok: true; valor: T } | { ok: false; erro: string }
+
+export type Papel = 'dono' | 'caixa' | 'garcom'
+export interface Equipe { nome: string; papel: Papel }
+export interface Funcionario extends Equipe { id: string; email: string; ativo: boolean }
+
+export interface Mesa { id: string; nome: string }
+
+export interface Movimento {
+  id: string
+  tipo: 'venda' | 'sangria' | 'suprimento'
+  forma: FormaPagamento
+  valor: Centavos
+  descricao: string
+  por: string
+  em: string
+}
+
+/** Conta aberta de uma mesa ou de uma venda no balcão. */
+export interface Comanda {
+  id: string
+  mesaId?: string
+  nome: string
+  abertaEm: string
+  abertaPor: string
+  taxaPercentual: number
+  pedidos: Pedido[]
+  pagamentos: Movimento[]
+  subtotal: Centavos
+  desconto: Centavos
+  taxa: Centavos
+  total: Centavos
+  pago: Centavos
+  restante: Centavos
+}
+
+export interface Salao { mesas: Mesa[]; comandas: Comanda[]; caixaAberto: boolean }
+
+export type Destino = { comandaId: string } | { mesaId: string } | { balcao: string }
+export interface Lancamento { destino: Destino; itens: ItemCarrinho[]; totalEsperado: Centavos }
+
+export interface Caixa {
+  id: string
+  abertoPor: string
+  abertoEm: string
+  fundo: Centavos
+  fechadoPor?: string
+  fechadoEm?: string
+  esperado: Centavos
+  contado?: Centavos
+  movimentos: Movimento[]
+}
+
+export interface Vendas {
+  total: Centavos
+  quantidade: number
+  canais: { canal: 'delivery' | 'mesa' | 'balcao'; quantidade: number; total: Centavos }[]
+  formas: Record<FormaPagamento, Centavos>
+  dias: { dia: string; total: Centavos }[]
+  produtos: { nome: string; quantidade: number; total: Centavos }[]
+}

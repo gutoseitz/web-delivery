@@ -13,7 +13,7 @@ export function CarrinhoGaveta() {
   const { itens, aberto, abrir, mudarQuantidade } = useCarrinho()
   const produtos = useLoja((s) => s.produtos)
   const grupos = useLoja((s) => s.grupos)
-  const lojaAberta = useLoja((s) => s.aberta)
+  const lojaAberta = useLoja((s) => s.aberta && s.loja.modulos.delivery)
   const navegar = useNavigate()
   if (!aberto) return null
   const fechar = () => abrir(false)
@@ -63,7 +63,7 @@ export function CarrinhoGaveta() {
             </ul>
             <footer className="border-t border-linha p-5">
               <p className="mb-3 flex justify-between text-lg font-bold">Itens <span className="tabular-nums">{reais(calcularSubtotal(itens, produtos, grupos))}</span></p>
-              {!lojaAberta && <p className="mb-3 text-sm text-tinta-suave">A loja está fechada agora. Seu carrinho fica guardado.</p>}
+              {!lojaAberta && <p className="mb-3 text-sm text-tinta-suave">A loja não está recebendo pedidos agora. Seu carrinho fica guardado.</p>}
               <button className="botao botao-primario w-full" disabled={!lojaAberta} onClick={() => { fechar(); navegar('/finalizar') }}>
                 Continuar para a entrega
               </button>

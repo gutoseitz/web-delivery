@@ -12,8 +12,8 @@ const paraCupom = (l: Linha): Cupom => ({
 })
 
 export const paraPedido = (l: Linha): Pedido => ({
-  id: l.id, numero: l.numero, clienteId: l.cliente_id, clienteNome: l.cliente_nome, clienteTelefone: l.cliente_telefone,
-  itens: l.itens, entrega: l.entrega, endereco: l.endereco ?? undefined, pagamento: l.pagamento,
+  id: l.id, numero: l.numero, clienteId: l.cliente_id ?? undefined, comandaId: l.comanda_id ?? undefined, clienteNome: l.cliente_nome, clienteTelefone: l.cliente_telefone,
+  itens: l.itens, entrega: l.entrega, endereco: l.endereco ?? undefined, pagamento: l.pagamento ?? undefined,
   trocoPara: l.troco_para ?? undefined, cupom: l.cupom ?? undefined,
   subtotal: l.subtotal, frete: l.frete, desconto: l.desconto, total: l.total, status: l.status, historico: l.historico,
 })

@@ -7,7 +7,7 @@ import { useLoja } from '../../store/loja'
 /** Uma tela para os dois acessos: cliente (entrar ou criar conta) e dono da loja, em /entrar?como=dono. */
 export function Acesso({ modo }: { modo: 'entrar' | 'cadastro' }) {
   const [params] = useSearchParams()
-  const { cliente, donoLogado, entrar, entrarDono, cadastrar } = useLoja()
+  const { cliente, equipe, entrar, entrarDono, cadastrar } = useLoja()
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
   const cadastro = modo === 'cadastro'
@@ -15,7 +15,7 @@ export function Acesso({ modo }: { modo: 'entrar' | 'cadastro' }) {
 
   // Só aceita destinos conhecidos, para o parâmetro não virar um redirecionamento aberto.
   const voltar = params.get('voltar') === '/finalizar' ? '/finalizar' : '/'
-  if (dono && donoLogado) return <Navigate to="/painel" replace />
+  if (dono && equipe) return <Navigate to="/painel" replace />
   if (!dono && cliente) return <Navigate to={voltar} replace />
 
   async function enviar(e: FormEvent<HTMLFormElement>) {
@@ -44,13 +44,13 @@ export function Acesso({ modo }: { modo: 'entrar' | 'cadastro' }) {
     <div className="mx-auto max-w-md px-4 pt-10">
       <nav aria-label="Tipo de acesso" className="mb-9 flex gap-1 rounded-full bg-fundo p-1" onClick={() => setErro(null)}>
         <Link to={`/entrar${sufixo}`} aria-current={dono ? undefined : 'page'} className={aba(!dono)}>Sou cliente</Link>
-        <Link to="/entrar?como=dono" aria-current={dono ? 'page' : undefined} className={aba(dono)}>Sou o dono da loja</Link>
+        <Link to="/entrar?como=dono" aria-current={dono ? 'page' : undefined} className={aba(dono)}>Trabalho na loja</Link>
       </nav>
       <h1 className="font-display text-4xl">{cadastro ? 'Criar conta' : dono ? 'Painel da loja' : 'Entrar'}</h1>
       <p className="mt-2 text-tinta-suave">
         {cadastro ? 'Leva um minuto. Depois é só pedir.'
           : semSenha ? 'Nesta demonstração o painel abre sem senha e mostra só os pedidos feitos neste navegador.'
-            : dono ? 'Entre para cuidar dos pedidos, do cardápio e dos cupons.'
+            : dono ? 'Para o dono, o caixa e os garçons.'
               : 'Entre para fechar e acompanhar seus pedidos.'}
       </p>
       {LOJA_DE_TESTE && !dono && <p className="mt-4 rounded-xl bg-fundo px-4 py-3">Demonstração: use dados inventados{DEMONSTRACAO && ', que ficam só neste navegador'}.</p>}

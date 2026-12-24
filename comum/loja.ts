@@ -9,4 +9,6 @@ export const LOJA_INICIAL: ConfigLoja = {
   frete: 790,
   tempoEntrega: '35 a 50 min',
   tempoRetirada: '20 a 30 min',
+  modulos: { delivery: true, salao: true },
+  taxaServico: 10,
 }

@@ -1,12 +1,12 @@
 import { ADICIONAIS } from '@comum/cardapio.ts'
 import { escolhasDoItem } from '@comum/precos.ts'
 import type { Endereco, GrupoOpcoes, ItemCarrinho, Pedido, Produto } from '@comum/tipos.ts'
+import { NOME_FORMA } from '@comum/salao.ts'
 import { reais } from '@comum/dinheiro.ts'
 
 export const textoEndereco = (e: Endereco) => `${e.rua}, ${e.numero}, ${e.bairro}${e.complemento ? ` (${e.complemento})` : ''}`
 
-const PAGAMENTO = { pix: 'Pix', cartao: 'Cartão', dinheiro: 'Dinheiro' }
-export const textoPagamento = (p: Pedido) => PAGAMENTO[p.pagamento] + (p.trocoPara ? `, troco para ${reais(p.trocoPara)}` : '')
+export const textoPagamento = (p: Pedido) => (p.pagamento ? NOME_FORMA[p.pagamento] : 'Na conta') + (p.trocoPara ? `, troco para ${reais(p.trocoPara)}` : '')
 
 export function detalhesItem(item: ItemCarrinho, produto: Produto, grupos: GrupoOpcoes[]): string {
   const sem = (produto.ingredientes ?? []).filter((i) => item.semIngredientes.includes(i.id)).map((i) => `sem ${i.nome.toLowerCase()}`)

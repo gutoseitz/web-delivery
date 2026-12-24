@@ -36,9 +36,12 @@ jobs:
           cache-dependency-path: api/package-lock.json
       - run: npm ci
       - run: npm run check
+      # Um banco para cada arquivo de teste, que rodam ao mesmo tempo.
+      - run: psql postgresql://postgres:teste@localhost:5432/postgres -c 'create database salao'
       - run: npm test
         env:
           TESTE_DATABASE_URL: postgresql://postgres:teste@localhost:5432/postgres
+          TESTE_DATABASE_URL_SALAO: postgresql://postgres:teste@localhost:5432/salao
 
   deploy:
     needs: api

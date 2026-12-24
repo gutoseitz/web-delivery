@@ -5,69 +5,89 @@ import type { StatusPedido } from '../../../comum/tipos.ts'
 import type { Banco } from '../banco.ts'
 import { lerCupons, paraPedido } from '../dados.ts'
 import type { Eventos } from '../eventos.ts'
-import { Recusa, senhaConfere, type Sessoes } from '../seguranca.ts'
+import { Recusa, senhaConfere, so, type Sessoes } from '../seguranca.ts'
 import { esquemas, validar, validarId } from '../validacao.ts'
+import { rotasEquipe } from './equipe.ts'
+import { acertarComanda, conferirCancelamento, registrarVenda, rotasSalao } from './salao.ts'
 
-interface Partes { banco: Banco; sessoes: Sessoes; eventos: Eventos; limiteEntrada: RequestHandler }
+interface Partes { banco: Banco; sessoes: Sessoes; eventos: Eventos; fuso: string; limiteEntrada: RequestHandler }
 
-export function rotasPainel({ banco, sessoes, eventos, limiteEntrada }: Partes) {
+export function rotasPainel({ banco, sessoes, eventos, fuso, limiteEntrada }: Partes) {
   const r = Router()
 
   r.post('/entrar', limiteEntrada, async (req, res) => {
     const { email, senha } = validar(esquemas.entrar, req.body)
-    const { rows } = await banco.query("select * from usuarios where papel = 'dono' and email = $1", [email])
+    const { rows } = await banco.query("select * from usuarios where papel <> 'cliente' and ativo and email = $1", [email])
     if (!(await senhaConfere(senha, rows[0]?.senha_hash)) || !rows[0]) throw new Recusa(401, 'E-mail ou senha não conferem.')
-    await sessoes.abrir(res, 'dono', rows[0].id)
-    res.json(null)
+    await sessoes.abrir(res, 'equipe', rows[0].id)
+    res.json({ nome: rows[0].nome, papel: rows[0].papel })
   })
 
   r.post('/sair', async (req, res) => {
-    await sessoes.fechar(req, res, 'dono')
+    await sessoes.fechar(req, res, 'equipe')
     res.json(null)
   })
 
-  // Daqui para baixo, só o dono.
-  r.use(async (req, _res, next) => {
-    await sessoes.exigir(req, 'dono')
+  // Daqui para baixo, só a equipe; cada rota diz quem pode.
+  r.use(async (req, res, next) => {
+    res.locals.equipe = await sessoes.exigir(req, 'equipe')
     next()
   })
 
   r.get('/', async (_req, res) => {
+    const { papel } = res.locals.equipe
     const [cupons, pedidos] = await Promise.all([
-      lerCupons(banco),
-      banco.query(`select * from pedidos where status in ('recebido', 'producao', 'saiu')
-                   or numero > (select coalesce(max(numero), 0) - 200 from pedidos) order by numero desc`),
+      papel === 'dono' ? lerCupons(banco) : [],
+      // O garçom não recebe os dados de quem pediu pelo site.
+      banco.query(`select * from pedidos where (status in ('recebido', 'producao', 'saiu')
+                   or numero > (select coalesce(max(numero), 0) - 200 from pedidos)) and ($1 or entrega = 'local') order by numero desc`, [papel !== 'garcom']),
     ])
     res.json({ cupons, pedidos: pedidos.rows.map(paraPedido) })
   })
 
-  async function mudarStatus(id: unknown, de: StatusPedido[], para: StatusPedido) {
-    const { rows } = await banco.query(
-      `update pedidos set status = $3, historico = historico || $4::jsonb
-       where id = $1 and status = any($2::text[]) returning *`,
-      [validarId(id, 'Pedido não encontrado.'), de, para, JSON.stringify([{ status: para, em: new Date().toISOString() }])])
-    if (!rows[0]) throw new Recusa(409, 'Esse pedido já mudou de etapa. A lista foi atualizada.')
-    eventos.pedidoMudou(rows[0].cliente_id)
-    return paraPedido(rows[0])
+  async function mudarStatus(id: unknown, de: StatusPedido[], para: StatusPedido, por: string, soLocal = false) {
+    const pedidoId = validarId(id, 'Pedido não encontrado.')
+    const pedido = await banco.transacao(async (c) => {
+      if (para === 'cancelado') await conferirCancelamento(c, pedidoId)
+      const { rows } = await c.query(
+        `update pedidos set status = $3, historico = historico || $4::jsonb
+         where id = $1 and status = any($2::text[]) and (entrega = 'local' or not $5) returning *`,
+        [pedidoId, de, para, JSON.stringify([{ status: para, em: new Date().toISOString() }]), soLocal])
+      if (!rows[0]) throw new Recusa(409, 'Esse pedido já mudou de etapa. A lista foi atualizada.')
+      const p = paraPedido(rows[0])
+      if (para === 'cancelado' && p.comandaId) await acertarComanda(c, p.comandaId)
+      if (para === 'concluido' && p.pagamento) await registrarVenda(c, p, por)
+      return p
+    })
+    eventos.pedidoMudou(pedido.clienteId)
+    eventos.salaoMudou()
+    return pedido
   }
 
   r.post('/pedidos/:id/avancar', async (req, res) => {
     const { de } = validar(esquemas.avancar, req.body)
-    res.json(await mudarStatus(req.params.id, [de], proximoStatus(de)!))
+    const { papel, nome } = res.locals.equipe
+    // O garçom só leva à mesa o que a cozinha já aprontou.
+    if (papel === 'garcom' && de !== 'saiu') throw new Recusa(403, 'Seu acesso não permite fazer isso.')
+    res.json(await mudarStatus(req.params.id, [de], proximoStatus(de)!, nome, papel === 'garcom'))
   })
 
-  r.post('/pedidos/:id/cancelar', async (req, res) => {
-    res.json(await mudarStatus(req.params.id, ['recebido', 'producao', 'saiu'], 'cancelado'))
+  r.post('/pedidos/:id/cancelar', so('dono', 'caixa'), async (req, res) => {
+    res.json(await mudarStatus(req.params.id, ['recebido', 'producao', 'saiu'], 'cancelado', res.locals.equipe.nome))
   })
 
-  r.put('/loja', async (req, res) => {
-    await banco.query('update loja set dados = $1::jsonb', [JSON.stringify(validar(esquemas.loja, req.body))])
+  r.put('/aberta', so('dono', 'caixa'), async (req, res) => {
+    await banco.query('update loja set aberta = $1', [validar(esquemas.aberta, req.body).aberta])
     eventos.lojaMudou()
     res.json(null)
   })
 
-  r.put('/aberta', async (req, res) => {
-    await banco.query('update loja set aberta = $1', [validar(esquemas.aberta, req.body).aberta])
+  r.use(rotasSalao({ banco, eventos, fuso }))
+  r.use(so('dono'))
+  r.use(rotasEquipe(banco))
+
+  r.put('/loja', async (req, res) => {
+    await banco.query('update loja set dados = $1::jsonb', [JSON.stringify(validar(esquemas.loja, req.body))])
     eventos.lojaMudou()
     res.json(null)
   })

@@ -6,9 +6,20 @@ Versão completa, com API e banco: https://web-delivery-mygi.onrender.com/ (o pr
 
 Sistema de pedidos online para qualquer estabelecimento. O cardápio de exemplo é de uma hamburgueria.
 
-**Loja (cliente):** cadastro, cardápio, personalização do produto, carrinho, cupom, entrega ou retirada e acompanhamento do pedido.
+Um sistema só, com módulos que cada loja liga ou desliga em Painel > Loja:
 
-**Painel (dono), em `/painel`:** pedidos por etapa (novos, em produção, saiu ou pronto), preços e disponibilidade, cupons, dados da loja e abertura/fechamento.
+- **Site (delivery):** cadastro, cardápio, personalização do produto, cupom, entrega ou retirada e acompanhamento do pedido.
+- **Consumo no local:** mesas, venda no balcão, conta com desconto e taxa de serviço, pagamento dividido, abertura e fechamento de caixa e relatório de vendas.
+
+Quem trabalha na loja entra em `/painel`, cada um com seu acesso:
+
+| | Garçom | Caixa | Dono |
+|---|---|---|---|
+| Lançar pedidos, trocar de mesa, servir | sim | sim | sim |
+| Mudar etapa dos pedidos, cancelar, receber, caixa | | sim | sim |
+| Cardápio, cupons, vendas, equipe, mesas, loja | | | sim |
+
+A demonstração sem servidor tem só a parte de delivery.
 
 ## Rodar
 
@@ -67,6 +78,8 @@ As fotos de exemplo são do Unsplash (uso livre) e carregam direto do site deles
 
 ## O que falta
 
+- Nota fiscal (NFC-e): as contas daqui são controle interno e não substituem o documento fiscal.
+- Impressão de comanda na cozinha e controle de estoque.
 - Pagamento online: hoje é combinado na entrega ou na retirada.
 - Recuperação de senha por e-mail.
 - Envio de fotos pelo painel: por enquanto, é o endereço de uma imagem na internet.

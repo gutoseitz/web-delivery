@@ -5,7 +5,7 @@ import { reais } from '@comum/dinheiro.ts'
 import { escolhasDoItem, precoUnitario } from '@comum/precos.ts'
 import { useCarrinho } from '../store/carrinho'
 import { useLoja } from '../store/loja'
-import type { GrupoOpcoes, Produto } from '@comum/tipos.ts'
+import type { GrupoOpcoes, ItemCarrinho, Produto } from '@comum/tipos.ts'
 import { BurgerArt } from './BurgerArt'
 import { Foto } from './Foto'
 import { Modal } from './Modal'
@@ -41,7 +41,14 @@ function Grupo({ grupo, marcadas, falta, aoMudar }: { grupo: GrupoOpcoes; marcad
   )
 }
 
-export function ProdutoModal({ produto, aoFechar }: { produto: Produto; aoFechar: () => void }) {
+interface Props {
+  produto: Produto
+  aoFechar: () => void
+  /** No painel, recebe o item no lugar do carrinho da loja. */
+  aoAdicionar?: (item: Omit<ItemCarrinho, 'id'>) => void
+}
+
+export function ProdutoModal({ produto, aoFechar, aoAdicionar }: Props) {
   const { adicionar, abrir } = useCarrinho()
   const todosGrupos = useLoja((s) => s.grupos)
   const corpo = useRef<HTMLDivElement>(null)
@@ -84,8 +91,10 @@ export function ProdutoModal({ produto, aoFechar }: { produto: Produto; aoFechar
           }
           // Só as opções que ainda existem, caso o dono tenha mudado o grupo com a tela aberta.
           const validas = Object.fromEntries(grupos.map((g) => [g.grupo.id, g.marcadas.map((o) => o.id)]))
-          adicionar({ produtoId: produto.id, quantidade, semIngredientes: sem, adicionais: mais, escolhas: validas, observacao: observacao.trim() })
+          const item = { produtoId: produto.id, quantidade, semIngredientes: sem, adicionais: mais, escolhas: validas, observacao: observacao.trim() }
           aoFechar()
+          if (aoAdicionar) return aoAdicionar(item)
+          adicionar(item)
           abrir(true)
         }}
       >

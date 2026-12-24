@@ -10,6 +10,11 @@ import { AcompanharPedido, MeusPedidos } from './pages/loja/Pedidos'
 import { PainelCardapio } from './pages/painel/PainelCardapio'
 import { PainelCupons } from './pages/painel/PainelCupons'
 import { PainelLoja } from './pages/painel/PainelLoja'
+import { PainelCaixa } from './pages/painel/PainelCaixa'
+import { PainelConta } from './pages/painel/PainelConta'
+import { PainelEquipe } from './pages/painel/PainelEquipe'
+import { PainelSalao } from './pages/painel/PainelSalao'
+import { PainelVendas } from './pages/painel/PainelVendas'
 import { PainelPedidos } from './pages/painel/PainelPedidos'
 import { useLoja } from './store/loja'
 
@@ -44,6 +49,13 @@ const rotas = createBrowserRouter([
       { path: 'cardapio', element: <PainelCardapio /> },
       { path: 'cupons', element: <PainelCupons /> },
       { path: 'loja', element: <PainelLoja /> },
+      { path: 'salao', element: <PainelSalao /> },
+      { path: 'salao/mesa/:mesaId', element: <PainelConta /> },
+      { path: 'salao/balcao', element: <PainelConta /> },
+      { path: 'salao/conta/:comandaId', element: <PainelConta /> },
+      { path: 'caixa', element: <PainelCaixa /> },
+      { path: 'vendas', element: <PainelVendas /> },
+      { path: 'equipe', element: <PainelEquipe /> },
     ],
   },
 ], { basename: import.meta.env.BASE_URL })

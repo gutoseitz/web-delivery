@@ -31,6 +31,7 @@ export function Finalizar() {
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
 
+  if (!loja.modulos.delivery) return <Navigate to="/" replace />
   if (!cliente) return <Navigate to="/entrar?voltar=/finalizar" replace />
   if (itens.length === 0) {
     return (

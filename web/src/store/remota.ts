@@ -1,23 +1,8 @@
 import { create } from 'zustand'
 import { LOJA_INICIAL } from '@comum/loja.ts'
-import type { Cliente, ConfigLoja, Cupom, GrupoOpcoes, Pedido, Produto, Resultado } from '@comum/tipos.ts'
+import type { Cliente, ConfigLoja, Cupom, Equipe, GrupoOpcoes, Pedido, Produto, Resultado } from '@comum/tipos.ts'
+import { pedir, simplificar } from '../lib/api'
 import type { Loja } from './contrato'
-
-type Resposta<T> = { ok: true; valor: T } | { ok: false; erro: string; status: number }
-
-async function pedir<T = undefined>(metodo: string, caminho: string, corpo?: unknown): Promise<Resposta<T>> {
-  try {
-    const res = await fetch(`/api${caminho}`, {
-      method: metodo,
-      headers: corpo === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: corpo === undefined ? undefined : JSON.stringify(corpo),
-    })
-    const dados = await res.json()
-    return res.ok ? { ok: true, valor: dados } : { ok: false, erro: dados.erro, status: res.status }
-  } catch {
-    return { ok: false, erro: 'Não consegui falar com o servidor. Confira a internet e tente de novo.', status: 0 }
-  }
-}
 
 /** Dados no servidor. Cada mudança é confirmada pela API, e as telas abertas são avisadas por /api/eventos. */
 export const criarLojaRemota = () => {
@@ -47,29 +32,31 @@ export const criarLojaRemota = () => {
       else if (r.status === 401) esquecerCliente()
     }
     async function lerPedidos() {
-      await Promise.all([get().cliente && lerMeusPedidos(), get().donoLogado && lerPainel()])
+      await Promise.all([get().cliente && lerMeusPedidos(), get().equipe && lerPainel()])
     }
 
     /** Reabre a conexão quando muda quem está logado; sem ninguém, não há o que ouvir. */
     function escutar() {
       eventos?.close()
       eventos = null
-      if (!get().cliente && !get().donoLogado) return
+      if (!get().cliente && !get().equipe) return
       eventos = new EventSource('/api/eventos')
       let caiu = false
       eventos.onerror = () => { caiu = true }
       // Ao reconectar, busca o que pode ter mudado enquanto estava fora do ar.
       eventos.onopen = () => { if (caiu) { caiu = false; void lerLoja(); void lerPedidos() } }
       eventos.addEventListener('pedidos', () => void lerPedidos())
+      // O salão tem o próprio estado (store/salao); só repassa o aviso.
+      eventos.addEventListener('salao', () => window.dispatchEvent(new Event('salao')))
       eventos.addEventListener('loja', () => void lerLoja())
     }
 
     function esquecerCliente() {
-      set((s) => ({ cliente: null, pedidos: s.donoLogado ? s.pedidos : [] }))
+      set((s) => ({ cliente: null, pedidos: s.equipe ? s.pedidos : [] }))
       escutar()
     }
     function esquecerDono() {
-      set((s) => ({ donoLogado: false, cupons: [], pedidos: s.pedidos.filter((p) => p.clienteId === s.cliente?.id) }))
+      set((s) => ({ equipe: null, cupons: [], pedidos: s.pedidos.filter((p) => p.clienteId === s.cliente?.id) }))
       escutar()
     }
 
@@ -78,8 +65,6 @@ export const criarLojaRemota = () => {
       escutar()
       await lerMeusPedidos()
     }
-
-    const simplificar = (r: Resposta<unknown>): Resultado => (r.ok ? { ok: true, valor: undefined } : { ok: false, erro: r.erro })
 
     /** Ação do painel: se a sessão venceu, volta para o login; senão atualiza o que mudou. */
     async function noPainel(metodo: string, caminho: string, corpo: unknown, reler: () => Promise<unknown>): Promise<Resultado> {
@@ -103,17 +88,18 @@ export const criarLojaRemota = () => {
       cupons: [],
       pedidos: [],
       cliente: null,
-      donoLogado: false,
+      equipe: null,
 
       async carregar() {
         set({ situacao: 'carregando' })
-        const [loja, sessao] = await Promise.all([lerLoja(), pedir<{ cliente: Cliente | null; dono: boolean }>('GET', '/sessao')])
+        const [loja, sessao] = await Promise.all([lerLoja(), pedir<{ cliente: Cliente | null; equipe: Equipe | null }>('GET', '/sessao')])
         if (!loja || !sessao.ok) return set({ situacao: 'erro' })
-        set({ cliente: sessao.valor.cliente, donoLogado: sessao.valor.dono })
+        set({ cliente: sessao.valor.cliente, equipe: sessao.valor.equipe })
         await lerPedidos()
         escutar()
         set({ situacao: 'pronta' })
       },
+      carregarCardapio: async () => { await lerLoja() },
       fecharAviso: () => set({ aviso: null }),
 
       async cadastrar(d) {
@@ -132,10 +118,10 @@ export const criarLojaRemota = () => {
         else set({ aviso: r.erro })
       },
       async entrarDono(email, senha) {
-        const r = await pedir('POST', '/painel/entrar', { email, senha })
+        const r = await pedir<Equipe>('POST', '/painel/entrar', { email, senha })
         if (r.ok) {
           await lerPainel()
-          set({ donoLogado: true })
+          set({ equipe: r.valor })
           escutar()
         }
         return simplificar(r)

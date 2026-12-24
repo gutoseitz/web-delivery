@@ -14,9 +14,10 @@ interface Contexto {
 }
 
 /** Confere o pedido contra o cardápio atual e calcula tudo de novo, sem confiar no que veio da tela. */
-export function montarPedido(novo: NovoPedido, ctx: Contexto): Resultado<Totais & { itens: ItemPedido[] }> {
+export function montarPedido(novo: Omit<NovoPedido, 'pagamento'>, ctx: Contexto): Resultado<Totais & { itens: ItemPedido[] }> {
   const recusar = (erro: string) => ({ ok: false as const, erro })
-  if (!ctx.aberta) return recusar('A loja está fechada agora. Seu carrinho fica guardado.')
+  if (!ctx.loja.modulos.delivery && novo.entrega !== 'local') return recusar('A loja não está recebendo pedidos pelo site.')
+  if (!ctx.aberta && novo.entrega !== 'local') return recusar('A loja está fechada agora. Seu carrinho fica guardado.')
   if (novo.itens.length === 0) return recusar('Seu carrinho está vazio.')
 
   const itens: ItemPedido[] = []

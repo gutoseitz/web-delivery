@@ -8,7 +8,7 @@ import { CarrinhoGaveta } from './CarrinhoGaveta'
 import { Marca } from './Marca'
 
 export function LojaLayout() {
-  const { aberta, cliente, donoLogado, loja } = useLoja()
+  const { aberta, cliente, equipe, loja } = useLoja()
   const { itens, abrir } = useCarrinho()
   const quantidade = itens.reduce((s, i) => s + i.quantidade, 0)
   const item = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 font-semibold hover:bg-fundo'
@@ -16,14 +16,15 @@ export function LojaLayout() {
   return (
     <div className="flex min-h-dvh flex-col">
       {LOJA_DE_TESTE && <p className="bg-tomate-claro px-4 py-2 text-center text-sm font-medium text-tomate-escuro">Site de demonstração: os pedidos não são reais e nada é entregue ou cobrado.</p>}
-      {!aberta && <p className="bg-tinta px-4 py-2 text-center text-sm font-medium text-white">Estamos fechados agora. Dá para ver o cardápio e montar o carrinho.</p>}
+      {!loja.modulos.delivery && <p className="bg-tinta px-4 py-2 text-center text-sm font-medium text-white">Veja o cardápio e peça no balcão ou com o garçom. Não estamos recebendo pedidos pelo site.</p>}
+      {loja.modulos.delivery && !aberta && <p className="bg-tinta px-4 py-2 text-center text-sm font-medium text-white">Estamos fechados agora. Dá para ver o cardápio e montar o carrinho.</p>}
       <header className="sticky top-0 z-20 border-b border-linha bg-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-1 px-4 sm:px-6">
           <Link to="/" aria-label={`${loja.nome}, página inicial`} className="mr-auto min-w-0"><Marca /></Link>
           {/* Quem já entrou como cliente não precisa do atalho do dono. */}
-          {(donoLogado || !cliente) && (
-            <Link to={donoLogado ? '/painel' : '/entrar?como=dono'} className={item} aria-label={donoLogado ? 'Abrir o painel' : 'Entrar como dono da loja'}>
-              <Store size={20} /><span className="hidden sm:inline">{donoLogado ? 'Painel' : 'Dono da loja'}</span>
+          {(equipe || !cliente) && (
+            <Link to={equipe ? '/painel' : '/entrar?como=dono'} className={item} aria-label={equipe ? 'Abrir o painel' : 'Entrar como dono da loja'}>
+              <Store size={20} /><span className="hidden sm:inline">{equipe ? 'Painel' : 'Dono da loja'}</span>
             </Link>
           )}
           {cliente && (

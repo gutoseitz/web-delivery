@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Aviso, Campo } from '../../components/Campo'
 import { lerReais } from '@comum/dinheiro.ts'
+import { COM_API } from '../../config/modo'
 import { useLoja } from '../../store/loja'
 
 export function PainelLoja() {
@@ -17,6 +18,7 @@ export function PainelLoja() {
     const nova = {
       nome: ler('nome'), chamada: ler('chamada'), apresentacao: ler('apresentacao'),
       tempoEntrega: ler('tempoEntrega'), tempoRetirada: ler('tempoRetirada'), fotoCapa: ler('fotoCapa'), frete,
+      modulos: { delivery: dados.has('delivery'), salao: dados.has('salao') }, taxaServico: COM_API ? Number(ler('taxaServico')) : loja.taxaServico,
     }
     if (Object.values(nova).some((v) => v === '')) return setErro('Preencha todos os campos.')
     const r = await salvarLoja(nova)
@@ -36,6 +38,18 @@ export function PainelLoja() {
         <Campo rotulo="Frete (R$)" name="frete" required inputMode="decimal" defaultValue={(loja.frete / 100).toFixed(2).replace('.', ',')} />
         <Campo rotulo="Tempo de entrega" name="tempoEntrega" required maxLength={20} defaultValue={loja.tempoEntrega} />
         <Campo rotulo="Tempo de retirada" name="tempoRetirada" required maxLength={20} defaultValue={loja.tempoRetirada} />
+        <fieldset className="sm:col-span-3">
+          <legend className="text-sm font-semibold">O que esta loja usa</legend>
+          <label className="flex min-h-11 cursor-pointer items-center gap-2">
+            <input type="checkbox" name="delivery" defaultChecked={loja.modulos.delivery} className="size-5 accent-tomate" />Pedidos pelo site (entrega e retirada)
+          </label>
+          {COM_API && (
+            <label className="flex min-h-11 cursor-pointer items-center gap-2">
+              <input type="checkbox" name="salao" defaultChecked={loja.modulos.salao} className="size-5 accent-tomate" />Consumo no local (mesas, balcão e caixa)
+            </label>
+          )}
+        </fieldset>
+        {COM_API && <Campo rotulo="Taxa de serviço (%)" name="taxaServico" type="number" min={0} max={30} required defaultValue={loja.taxaServico} dica="Sugerida nas mesas. O cliente pode recusar." className="sm:col-span-3 sm:max-w-60" />}
         {erro && <div className="sm:col-span-3"><Aviso>{erro}</Aviso></div>}
         <div className="flex items-center gap-4 sm:col-span-3">
           <button className="botao botao-primario">Salvar</button>

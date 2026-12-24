@@ -16,7 +16,8 @@ interface Carrinho {
 const marcadas = (escolhas: ItemCarrinho['escolhas'] = {}) =>
   Object.entries(escolhas).flatMap(([g, ids]) => ids.map((id) => `${g}:${id}`)).sort().join()
 
-const igual = (a: Omit<ItemCarrinho, 'id'>, b: Omit<ItemCarrinho, 'id'>) =>
+/** Mesmo produto montado do mesmo jeito: vira uma linha só, com a quantidade somada. */
+export const mesmoItem = (a: Omit<ItemCarrinho, 'id'>, b: Omit<ItemCarrinho, 'id'>) =>
   a.produtoId === b.produtoId && marcadas(a.escolhas) === marcadas(b.escolhas) && a.observacao === b.observacao &&
   [...a.semIngredientes].sort().join() === [...b.semIngredientes].sort().join() &&
   [...a.adicionais].sort().join() === [...b.adicionais].sort().join()
@@ -30,7 +31,7 @@ export const useCarrinho = create<Carrinho>()(
       cupom: null,
       aberto: false,
       adicionar: (novo) => set((s) => {
-        const existente = s.itens.find((i) => igual(i, novo))
+        const existente = s.itens.find((i) => mesmoItem(i, novo))
         return {
           itens: existente
             ? s.itens.map((i) => (i === existente ? { ...i, quantidade: i.quantidade + novo.quantidade } : i))
