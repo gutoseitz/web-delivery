@@ -70,7 +70,8 @@ export const esquemas = {
     destino: z.union([z.strictObject({ comandaId: z.uuid() }), z.strictObject({ mesaId: z.uuid() }), z.strictObject({ balcao: z.string().trim().max(40) })]),
     itens: itensPedido, totalEsperado: centavos,
   }),
-  ajusteConta: z.object({ desconto: centavos, taxaPercentual: z.int().min(0).max(30) }).partial(),
+  ajusteConta: z.object({ desconto: centavos, descontoPercentual: z.int().min(0).max(100), taxaPercentual: z.int().min(0).max(30) }).partial()
+    .refine((a) => a.desconto === undefined || a.descontoPercentual === undefined, 'Escolha desconto em reais ou em percentual.'),
   mover: z.object({ mesaId: z.uuid() }),
   pagamento: z.object({ forma, valor: positivo }),
   abrirCaixa: z.object({ fundo: centavos }),

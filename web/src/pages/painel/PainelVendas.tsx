@@ -50,7 +50,7 @@ export function PainelVendas() {
         ? <p className="text-tinta-suave">Nenhuma venda fechada nesse período. Contam os pedidos do site já entregues e as contas pagas no local.</p>
         : (
           <>
-            <p className="mb-6 text-lg tabular-nums"><b className="mr-2 text-4xl">{reais(vendas.total)}</b>em {vendas.quantidade} {vendas.quantidade === 1 ? 'venda' : 'vendas'}, média de {reais(Math.round(vendas.total / vendas.quantidade))}</p>
+            <p className="mb-6 text-lg tabular-nums"><b className="mr-2 text-4xl">{reais(vendas.total)}</b>em {vendas.quantidade} {vendas.quantidade === 1 ? 'venda' : 'vendas'}, média de {reais(Math.round(vendas.total / vendas.quantidade))}{vendas.descontos > 0 && `. Descontos dados: ${reais(vendas.descontos)}`}</p>
             <div className="grid items-start gap-5 lg:grid-cols-2">
               <section className="rounded-2xl bg-white p-5"><h2 className="mb-3 text-lg font-bold">Onde vendeu</h2>
                 <Barras linhas={vendas.canais.map((c) => ({ nome: CANAL[c.canal], valor: c.total, detalhe: `${c.quantidade} ${c.quantidade === 1 ? 'venda' : 'vendas'}` }))} /></section>

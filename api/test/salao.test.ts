@@ -123,6 +123,24 @@ test('desconto, taxa recusada, item cancelado e cortesia', async () => {
   assert.equal((await banco.query('select status, total from comandas where id = $1', [cortesia])).rows[0].status, 'fechada')
 })
 
+test('desconto percentual acompanha a conta e vale até o fechamento', async () => {
+  const id = await lancar(garcom, { mesaId: await mesaId('Mesa 7') }, 'brownie', 1490)
+  assert.equal((await garcom('PATCH', `/painel/salao/comandas/${id}`, { descontoPercentual: 10 })).status, 403)
+  assert.equal((await caixa('PATCH', `/painel/salao/comandas/${id}`, { descontoPercentual: 101 })).status, 400)
+  assert.equal((await caixa('PATCH', `/painel/salao/comandas/${id}`, { descontoPercentual: 10, desconto: 100 })).status, 400)
+  await caixa('PATCH', `/painel/salao/comandas/${id}`, { descontoPercentual: 10 })
+  let c = (await conta(id))!
+  assert.deepEqual([c.desconto, c.taxa, c.total], [149, 134, 1475])
+  await lancar(garcom, { comandaId: id })
+  c = (await conta(id))!
+  assert.deepEqual([c.subtotal, c.desconto, c.descontoPercentual], [2240, 224, 10], 'item novo também ganha o desconto')
+  await caixa('PATCH', `/painel/salao/comandas/${id}`, { taxaPercentual: 0 })
+  assert.equal((await conta(id))!.total, 2016, 'mexer na taxa não desfaz o desconto')
+  await caixa('PATCH', `/painel/salao/comandas/${id}`, { desconto: 240 })
+  c = (await conta(id))!
+  assert.deepEqual([c.desconto, c.descontoPercentual, c.total], [240, 0, 2000], 'desconto em reais troca o percentual')
+})
+
 test('garçom só serve o que está pronto; trocar de mesa leva a conta', async () => {
   const id = await lancar(garcom, { mesaId: await mesaId('Mesa 5') })
   const p = (await conta(id))!.pedidos[0]
@@ -162,6 +180,7 @@ test('garçom não vê pedidos do site, e o site concluído entra no caixa e nas
   assert.deepEqual(v.canais.map((c: { canal: string; total: number }) => [c.canal, c.total]), [['delivery', 2490], ['mesa', 4664], ['balcao', 0]])
   assert.deepEqual(v.formas, { pix: 2332, cartao: 0, dinheiro: 2332 + 2490 })
   assert.equal(v.total, 7154)
+  assert.equal(v.descontos, 750, 'cortesia do balcão')
 })
 
 test('histórico guarda as contas encerradas com itens, valores e pagamentos', async () => {

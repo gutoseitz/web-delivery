@@ -78,8 +78,9 @@ export function PainelConta() {
     return (
       <div className="mx-auto max-w-md pt-10 text-center">
         <h1 className="text-2xl font-bold" role="status">{quitada ?? 'Essa conta já foi fechada.'}</h1>
-        <div className="mt-6 flex justify-center gap-3">
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link to="/painel/salao" className="botao botao-primario">Voltar ao salão</Link>
+          {recebe && <Link to="/painel/salao/historico" className="botao botao-contorno">Ver no histórico</Link>}
         </div>
       </div>
     )

@@ -209,6 +209,8 @@ export interface Comanda {
   pagamentos: Movimento[]
   subtotal: Centavos
   desconto: Centavos
+  /** Zero quando o desconto foi dado em reais. */
+  descontoPercentual: number
   taxa: Centavos
   total: Centavos
   pago: Centavos
@@ -247,6 +249,8 @@ export interface Vendas {
   quantidade: number
   canais: { canal: 'delivery' | 'mesa' | 'balcao'; quantidade: number; total: Centavos }[]
   formas: Record<FormaPagamento, Centavos>
+  /** Descontos das contas e cupons do site, já fora do total. */
+  descontos: Centavos
   dias: { dia: string; total: Centavos }[]
   produtos: { nome: string; quantidade: number; total: Centavos }[]
 }

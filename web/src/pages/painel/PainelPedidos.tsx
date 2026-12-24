@@ -1,9 +1,11 @@
+import { Printer } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { ListaItens } from '../../components/ListaItens'
 import { reais } from '@comum/dinheiro.ts'
 import { hojeISO } from '@comum/precos.ts'
 import { acaoStatus, dataHora, hora, nomeStatus } from '@comum/status.ts'
 import { textoEndereco, textoPagamento } from '../../lib/textos'
+import { imprimir } from '../../store/impressao'
 import { useLoja } from '../../store/loja'
 import type { Pedido, StatusPedido } from '@comum/tipos.ts'
 
@@ -24,7 +26,8 @@ function Cartao({ p, agora }: { p: Pedido; agora: number }) {
     <li className="rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgb(43_16_34/0.12)]">
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-xl font-bold tabular-nums">{p.numero}</h3>
-        <span className="text-sm text-tinta-suave tabular-nums">{hora(criadoEm(p))}, há {minutos} min</span>
+        <span className="ml-auto text-sm text-tinta-suave tabular-nums">{hora(criadoEm(p))}, há {minutos} min</span>
+        <button className="-my-2 -mr-2 grid size-11 shrink-0 place-items-center self-center rounded-full hover:bg-fundo" aria-label={`Imprimir comanda do pedido ${p.numero}`} onClick={() => imprimir({ tipo: 'cozinha', pedido: p })}><Printer size={19} /></button>
       </div>
       <p className={`mb-3 break-words ${local ? 'text-lg font-semibold' : ''}`}>{p.clienteNome}{p.clienteTelefone && <>, <span className="whitespace-nowrap">{p.clienteTelefone}</span></>}</p>
       <ListaItens itens={p.itens} precos={false} />

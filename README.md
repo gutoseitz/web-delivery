@@ -79,7 +79,7 @@ As fotos de exemplo são do Unsplash (uso livre) e carregam direto do site deles
 ## O que falta
 
 - Nota fiscal (NFC-e): as contas daqui são controle interno e não substituem o documento fiscal.
-- Impressão de comanda na cozinha e controle de estoque.
+- Controle de estoque e impressão automática: hoje a comanda e a conta saem pelo botão de imprimir, na impressora escolhida no navegador.
 - Pagamento online: hoje é combinado na entrega ou na retirada.
 - Recuperação de senha por e-mail.
 - Envio de fotos pelo painel: por enquanto, é o endereço de uma imagem na internet.

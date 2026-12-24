@@ -29,8 +29,8 @@ async function montarComandas(c: Consulta, linhas: Linha[]): Promise<Comanda[]> 
     const pago = pagos.reduce((s, m) => s + m.valor, 0)
     return {
       id: l.id, mesaId: l.mesa_id ?? undefined, nome: l.nome, abertaEm: iso(l.aberta_em), abertaPor: l.aberta_por,
-      taxaPercentual: l.taxa_percentual, pedidos: daConta, pagamentos: pagos, subtotal, pago,
-      ...calcularConta({ subtotal, desconto: l.desconto, taxaPercentual: l.taxa_percentual, pago }),
+      taxaPercentual: l.taxa_percentual, descontoPercentual: l.desconto_percentual, pedidos: daConta, pagamentos: pagos, subtotal, pago,
+      ...calcularConta({ subtotal, desconto: l.desconto, descontoPercentual: l.desconto_percentual, taxaPercentual: l.taxa_percentual, pago }),
     }
   })
 }
@@ -118,7 +118,7 @@ export function rotasSalao({ banco, eventos, fuso }: { banco: Banco; eventos: Ev
     const contas = (await montarComandas(banco, linhas)).map((conta, i): ContaFechada => {
       const l = linhas[i]
       // Vale o que foi gravado no fechamento, mesmo que a regra de cálculo mude depois.
-      return { ...conta, tipo: l.tipo, situacao: l.status, fechadaEm: iso(l.fechada_em), taxa: l.taxa, total: l.total, restante: 0 }
+      return { ...conta, tipo: l.tipo, situacao: l.status, fechadaEm: iso(l.fechada_em), desconto: l.desconto, taxa: l.taxa, total: l.total, restante: 0 }
     })
     const historico: HistoricoContas = { contas, incompleto: rows.length > LIMITE_HISTORICO }
     res.json(historico)
@@ -182,10 +182,13 @@ export function rotasSalao({ banco, eventos, fuso }: { banco: Banco; eventos: Ev
     const m = validar(esquemas.ajusteConta, req.body)
     await banco.transacao(async (c) => {
       const conta = await travarComanda(c, id)
-      const nova = calcularConta({ ...conta, desconto: m.desconto ?? conta.desconto, taxaPercentual: m.taxaPercentual ?? conta.taxaPercentual })
+      // Dar desconto de um jeito desfaz o outro.
+      const descontoPercentual = m.descontoPercentual ?? (m.desconto === undefined ? conta.descontoPercentual : 0)
+      const taxaPercentual = m.taxaPercentual ?? conta.taxaPercentual
+      const nova = calcularConta({ ...conta, desconto: m.desconto ?? (m.descontoPercentual === undefined ? conta.desconto : 0), descontoPercentual, taxaPercentual })
       if ((m.desconto ?? 0) > conta.subtotal) throw new Recusa(422, 'O desconto não pode passar do consumo.')
       if (nova.restante < 0) throw new Recusa(409, 'O valor já pago passaria do novo total.')
-      await c.query('update comandas set desconto = $2, taxa_percentual = $3 where id = $1', [id, nova.desconto, m.taxaPercentual ?? conta.taxaPercentual])
+      await c.query('update comandas set desconto = $2, desconto_percentual = $3, taxa_percentual = $4 where id = $1', [id, nova.desconto, descontoPercentual, taxaPercentual])
       await acertarComanda(c, id)
     })
     eventos.salaoMudou()
@@ -290,11 +293,11 @@ export function rotasSalao({ banco, eventos, fuso }: { banco: Banco; eventos: Ev
   r.get('/vendas', so('dono'), async (req, res) => {
     const { de, ate } = validar(esquemas.periodo, req.query)
     const doSite = (await banco.query(
-      `select total, pagamento, itens, to_char((historico->-1->>'em')::timestamptz at time zone $3, 'YYYY-MM-DD') as dia from pedidos
+      `select total, desconto, pagamento, itens, to_char((historico->-1->>'em')::timestamptz at time zone $3, 'YYYY-MM-DD') as dia from pedidos
        where status = 'concluido' and entrega <> 'local'
          and ((historico->-1->>'em')::timestamptz at time zone $3)::date between $1::date and $2::date`, [de, ate, fuso])).rows
     const contas = (await banco.query(
-      `select id, tipo, total, to_char(fechada_em at time zone $3, 'YYYY-MM-DD') as dia from comandas
+      `select id, tipo, total, desconto, to_char(fechada_em at time zone $3, 'YYYY-MM-DD') as dia from comandas
        where status = 'fechada' and (fechada_em at time zone $3)::date between $1::date and $2::date`, [de, ate, fuso])).rows
     const ids = contas.map((l) => l.id)
     const itensLocais = (await banco.query("select itens from pedidos where comanda_id = any($1::uuid[]) and status <> 'cancelado'", [ids])).rows
@@ -319,7 +322,7 @@ export function rotasSalao({ banco, eventos, fuso }: { banco: Banco; eventos: Ev
     for (const l of todas) dias.set(l.dia, (dias.get(l.dia) ?? 0) + l.total)
 
     const vendas: Vendas = {
-      total: somar(todas), quantidade: todas.length, formas,
+      total: somar(todas), quantidade: todas.length, formas, descontos: todas.reduce((s, l) => s + l.desconto, 0),
       canais: [canal('delivery', doSite), canal('mesa', contas.filter((l) => l.tipo === 'mesa')), canal('balcao', contas.filter((l) => l.tipo === 'balcao'))],
       dias: [...dias].sort(([a], [b]) => a.localeCompare(b)).map(([dia, total]) => ({ dia, total })),
       produtos: [...produtos.values()].sort((a, b) => b.quantidade - a.quantidade || b.total - a.total).slice(0, 15),

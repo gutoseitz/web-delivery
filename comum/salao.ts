@@ -3,9 +3,9 @@ import type { Centavos, Comanda, FormaPagamento, Movimento, Papel } from './tipo
 export const NOME_PAPEL: Record<Papel, string> = { dono: 'Dono', caixa: 'Caixa', garcom: 'Garçom' }
 export const NOME_FORMA: Record<FormaPagamento, string> = { pix: 'Pix', cartao: 'Cartão', dinheiro: 'Dinheiro' }
 
-/** A taxa de serviço incide sobre o consumo já com desconto. */
-export function calcularConta(c: { subtotal: Centavos; desconto: Centavos; taxaPercentual: number; pago: Centavos }) {
-  const desconto = Math.min(c.desconto, c.subtotal)
+/** Com `descontoPercentual`, o valor em reais é recalculado a partir do consumo. A taxa de serviço incide sobre o consumo já com desconto. */
+export function calcularConta(c: { subtotal: Centavos; desconto: Centavos; descontoPercentual: number; taxaPercentual: number; pago: Centavos }) {
+  const desconto = c.descontoPercentual > 0 ? Math.round((c.subtotal * c.descontoPercentual) / 100) : Math.min(c.desconto, c.subtotal)
   const taxa = Math.round(((c.subtotal - desconto) * c.taxaPercentual) / 100)
   const total = c.subtotal - desconto + taxa
   return { desconto, taxa, total, restante: total - c.pago }

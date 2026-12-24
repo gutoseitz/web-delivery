@@ -55,7 +55,7 @@ export async function lancar(destino: Destino, itens: ItemCarrinho[], totalEsper
 }
 
 export const moverComanda = (id: string, mesaId: string) => agir('POST', `/salao/comandas/${id}/mover`, { mesaId })
-export const ajustarComanda = (id: string, ajuste: { desconto?: number; taxaPercentual?: number }) => agir('PATCH', `/salao/comandas/${id}`, ajuste)
+export const ajustarComanda = (id: string, ajuste: { desconto?: number; descontoPercentual?: number; taxaPercentual?: number }) => agir('PATCH', `/salao/comandas/${id}`, ajuste)
 export const pagarComanda = (id: string, forma: string, valor: number) => agir('POST', `/salao/comandas/${id}/pagamentos`, { forma, valor })
 export const cancelarItem = (pedidoId: string, indice: number) => agir('POST', `/salao/pedidos/${pedidoId}/itens/${indice}/cancelar`)
 export const criarMesa = (nome: string) => agir('POST', '/salao/mesas', { nome })
